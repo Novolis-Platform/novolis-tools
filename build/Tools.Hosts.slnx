@@ -1,10 +1,14 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Novolis.Tools.Android.Cli/Novolis.Tools.Android.Cli.csproj" />
+    <Project Path="src/Novolis.AssetStudio/Novolis.AssetStudio.csproj" />
     <Project Path="src/Novolis.Install/Novolis.Install.csproj" />
     <Project Path="src/Novolis.Manuscript.Cli/Novolis.Manuscript.Cli.csproj" />
+    <Project Path="src/Novolis.Tools.Android.Cli/Novolis.Tools.Android.Cli.csproj" />
+    <Project Path="src/Novolis.Tools.Clockify.Cli/Novolis.Tools.Clockify.Cli.csproj" />
+    <Project Path="src/Novolis.Tools.CodeLayout.Cli/Novolis.Tools.CodeLayout.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Coverage.Cli/Novolis.Tools.Coverage.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Docs.Cli/Novolis.Tools.Docs.Cli.csproj" />
+    <Project Path="src/Novolis.Tools.Doom.Cli/Novolis.Tools.Doom.Cli.csproj" />
     <Project Path="src/Novolis.Tools.LiteDb.Cli/Novolis.Tools.LiteDb.Cli.csproj" />
     <Project Path="src/Novolis.Tools.MarkdownPdf.Cli/Novolis.Tools.MarkdownPdf.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Sqlite.Cli/Novolis.Tools.Sqlite.Cli.csproj" />

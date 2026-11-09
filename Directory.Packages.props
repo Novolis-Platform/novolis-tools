@@ -22,6 +22,7 @@
     <PackageVersion Include="Novolis.Documents" Version="2026.1.*" />
     <PackageVersion Include="Novolis.Documents.Skia" Version="2026.1.*" />
     <PackageVersion Include="Novolis.Audio.Voice.AzureSpeech" Version="2026.1.*" />
+    <PackageVersion Include="Novolis.Audio.Voice.EdgeTts" Version="2026.1.*" />
     <PackageVersion Include="Novolis.IO.Git" Version="2026.1.*" />
     <PackageVersion Include="Novolis.IO.GitHub" Version="2026.1.*" />
     <PackageVersion Include="Novolis.IO.Mobile.Android" Version="2026.1.*" />

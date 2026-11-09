@@ -19,6 +19,22 @@
       ]
     },
     {
+      "key": "clockify",
+      "displayName": "Novolis Clockify",
+      "project": "src/Novolis.Tools.Clockify.Cli/Novolis.Tools.Clockify.Cli.csproj",
+      "packageId": "Novolis.Tools.Clockify.Cli",
+      "command": "novolis-clockify",
+      "tests": [
+        "tests/Novolis.Tools.Clockify.Unit/Novolis.Tools.Clockify.Unit.csproj"
+      ],
+      "changedPathGlobs": [
+        "src/Novolis.Tools.Clockify.Cli/**",
+        "src/Novolis.Tools.Clockify/**",
+        "tests/Novolis.Tools.Clockify.Unit/**",
+        "Directory.Packages.props"
+      ]
+    },
+    {
       "key": "code-layout",
       "displayName": "Novolis Code Layout",
       "project": "src/Novolis.Tools.CodeLayout.Cli/Novolis.Tools.CodeLayout.Cli.csproj",
@@ -34,6 +50,7 @@
         "Directory.Packages.props"
       ]
     },
+
     {
       "key": "docs",
       "displayName": "Novolis Docs",

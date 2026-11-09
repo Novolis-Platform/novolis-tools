@@ -10,6 +10,8 @@ sealed class AudioCliOptions
     public string? Series { get; init; }
     public string? Book { get; init; }
     public string? VoiceMap { get; init; }
+    /// <summary><c>edge</c> (default) or <c>azure</c>.</summary>
+    public string? Engine { get; init; }
     public string? AzureEndpoint { get; init; }
     public string? AzureKey { get; init; }
     public string? ChapterStem { get; init; }
@@ -26,7 +28,7 @@ sealed class AudioCliOptions
     public static AudioCliOptions Parse(string[] args)
     {
         string? workspace = null, series = null, book = null, voice = null, chapter = null, output = null;
-        string? azureEndpoint = null, azureKey = null;
+        string? engine = null, azureEndpoint = null, azureKey = null;
         double? from = null, to = null;
         var jobs = 2;
         var force = false;
@@ -56,6 +58,9 @@ sealed class AudioCliOptions
                     break;
                 case "--voice-map":
                     voice = Need();
+                    break;
+                case "--engine":
+                    engine = Need();
                     break;
                 case "--azure-endpoint":
                     azureEndpoint = Need();
@@ -111,6 +116,7 @@ sealed class AudioCliOptions
             Series = series,
             Book = book,
             VoiceMap = voice,
+            Engine = engine,
             AzureEndpoint = azureEndpoint,
             AzureKey = azureKey,
             ChapterStem = chapter,

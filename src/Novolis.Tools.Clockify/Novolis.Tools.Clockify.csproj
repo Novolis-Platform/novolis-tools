@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Novolis.Tools.Clockify</PackageId>
+    <Description>Clockify REST API client for Novolis developer tools and scripts.</Description>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Novolis.Tools.Clockify</RootNamespace>
+    <PackageTags>novolis;clockify;time-tracking;api;cli</PackageTags>
+  </PropertyGroup>
+</Project>
