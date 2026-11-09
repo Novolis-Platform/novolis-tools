@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackageId>Novolis.Tools.CodeQuality.Cli</PackageId>
+    <Description>dotnet tool novolis-code-quality — readability-complexity report across an SLNX solution.</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>novolis-code-quality</ToolCommandName>
+    <RootNamespace>Novolis.Tools.CodeQuality.Cli</RootNamespace>
+    <PackageTags>novolis;csharp;code-quality;readability;slnx;cli;dotnet-tool</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="System.CommandLine" />
+    <ProjectReference Include="..\Novolis.Tools.CodeQuality\Novolis.Tools.CodeQuality.csproj" />
+  </ItemGroup>
+</Project>

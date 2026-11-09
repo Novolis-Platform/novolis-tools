@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Novolis.Tools.CodeQuality</PackageId>
+    <Description>Solution-wide readability-complexity reporting using Novolis.Analyzers.ReadabilityComplexity.</Description>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Novolis.Tools.CodeQuality</RootNamespace>
+    <PackageTags>novolis;csharp;code-quality;readability;slnx;roslyn;tooling</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+    <PackageReference Include="Microsoft.Build" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.StringTools" ExcludeAssets="runtime" PrivateAssets="all" />
+    <LibraryReference Include="Novolis.Analyzers.ReadabilityComplexity" />
+    <LibraryReference Include="Novolis.Workspaces.DotNet.Abstractions" />
+    <LibraryReference Include="Novolis.Workspaces.DotNet.MSBuild" />
+    <LibraryReference Include="Novolis.Workspaces.DotNet.Slnx" />
+  </ItemGroup>
+</Project>

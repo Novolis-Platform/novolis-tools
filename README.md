@@ -49,6 +49,8 @@
 | `Novolis.Tools.Coverage.Cli` | `dotnet add package Novolis.Tools.Coverage.Cli` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.Coverage.Cli/README.md) |
 | `Novolis.Tools.CodeLayout` | `dotnet add package Novolis.Tools.CodeLayout` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.CodeLayout.Cli/README.md) |
 | `Novolis.Tools.CodeLayout.Cli` | `dotnet add package Novolis.Tools.CodeLayout.Cli` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.CodeLayout.Cli/README.md) |
+| `Novolis.Tools.CodeQuality` | `dotnet add package Novolis.Tools.CodeQuality` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.CodeQuality/README.md) |
+| `Novolis.Tools.CodeQuality.Cli` | `dotnet add package Novolis.Tools.CodeQuality.Cli` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.CodeQuality.Cli/README.md) |
 | `Novolis.Tools.Docs` | `dotnet add package Novolis.Tools.Docs` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.Docs/README.md) |
 | `Novolis.Tools.Docs.Cli` | `dotnet add package Novolis.Tools.Docs.Cli` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.Docs.Cli/README.md) |
 | `Novolis.Tools.LiteDb` | `dotnet add package Novolis.Tools.LiteDb` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.LiteDb/README.md) |
@@ -96,6 +98,8 @@ flowchart TB
 | `Novolis.Tools.Coverage.Cli` | `novolis-coverage` tool |
 | `Novolis.Tools.CodeLayout` | SLNX-wide C# source layout mapping and repair engine |
 | `Novolis.Tools.CodeLayout.Cli` | `novolis-code-layout` tool |
+| `Novolis.Tools.CodeQuality` | SLNX-wide readability-complexity reporting (`NOV2301`) |
+| `Novolis.Tools.CodeQuality.Cli` | `novolis-code-quality` tool |
 | `Novolis.Tools.Docs` | Markdown / Mermaid / `.csproj` relationship graphs |
 | `Novolis.Tools.Docs.Cli` | `novolis-docs` tool |
 | `Novolis.Tools.Sqlite` | SQLite session helpers (`Novolis.Storage.Sqlite`) |

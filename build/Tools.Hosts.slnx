@@ -6,6 +6,7 @@
     <Project Path="src/Novolis.Tools.Android.Cli/Novolis.Tools.Android.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Clockify.Cli/Novolis.Tools.Clockify.Cli.csproj" />
     <Project Path="src/Novolis.Tools.CodeLayout.Cli/Novolis.Tools.CodeLayout.Cli.csproj" />
+    <Project Path="src/Novolis.Tools.CodeQuality.Cli/Novolis.Tools.CodeQuality.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Coverage.Cli/Novolis.Tools.Coverage.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Docs.Cli/Novolis.Tools.Docs.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Doom.Cli/Novolis.Tools.Doom.Cli.csproj" />

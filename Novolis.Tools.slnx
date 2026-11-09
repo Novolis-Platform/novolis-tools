@@ -16,7 +16,8 @@
     <Project Path="src/Novolis.Tools.Clockify/Novolis.Tools.Clockify.csproj" />
     <Project Path="src/Novolis.Tools.CodeLayout.Cli/Novolis.Tools.CodeLayout.Cli.csproj" />
     <Project Path="src/Novolis.Tools.CodeLayout/Novolis.Tools.CodeLayout.csproj" />
-
+    <Project Path="src/Novolis.Tools.CodeQuality.Cli/Novolis.Tools.CodeQuality.Cli.csproj" />
+    <Project Path="src/Novolis.Tools.CodeQuality/Novolis.Tools.CodeQuality.csproj" />
     <Project Path="src/Novolis.Tools.AgentDev.Cli/Novolis.Tools.AgentDev.Cli.csproj" />
     <Project Path="src/Novolis.Tools.AgentDev/Novolis.Tools.AgentDev.csproj" />
     <Project Path="src/Novolis.AssetStudio/Novolis.AssetStudio.csproj" />
