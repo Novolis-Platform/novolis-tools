@@ -15,7 +15,7 @@ merge HTML reports, analyze package gaps, and write a single CRAP risk markdown 
 dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2026.1.*
 ```
 
-Requires .NET 10 SDK and `reportgenerator` (auto-installed on first run if missing):
+Requires .NET 11 SDK and `reportgenerator` (auto-installed on first run if missing):
 
 ```powershell
 dotnet tool install -g dotnet-reportgenerator-globaltool

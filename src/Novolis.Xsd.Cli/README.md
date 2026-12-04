@@ -25,5 +25,5 @@ dotnet run --project d:\novolis\novolis-tools\src\Novolis.Xsd.Cli\Novolis.Xsd.To
 dotnet add package Novolis.Xsd.Tool
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (net10.0).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (net11.0).
 

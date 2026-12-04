@@ -53,7 +53,7 @@ public static partial class PackageReadmeEnsurer
                 dotnet add package {id}
                 ```
 
-                **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (net10.0).
+                **Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (net11.0).
 
                 ## Quick start
 
@@ -103,7 +103,7 @@ public static partial class PackageReadmeEnsurer
                 dotnet add package {id}
                 ```
 
-                **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (net10.0).
+                **Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (net11.0).
                 """;
             var h1Match = Regex.Match(body, "(?s)^(#[^\n]+\n(?:(?!^#)[^\n]*\n)*)");
             if (h1Match.Success)

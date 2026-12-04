@@ -14,7 +14,7 @@ Markdown → PDF via `Novolis.Markup.Markdown.Documents` + `Novolis.Documents.Sk
 dotnet add package Novolis.Tools.MarkdownPdf
 ```
 
-Requires .NET 10. Restore from nuget.org + GitHub Packages.
+Requires .NET 11. Restore from nuget.org + GitHub Packages.
 
 ## Quick start
 

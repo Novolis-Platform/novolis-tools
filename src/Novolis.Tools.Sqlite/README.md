@@ -16,7 +16,7 @@ Use this when you need a small REPL or script surface over a `.db` file that sto
 dotnet add package Novolis.Tools.Sqlite --version 2026.1.*
 ```
 
-**Prerequisites:** .NET 10 (`net10.0`). Depends on **Novolis.Storage.Sqlite** (and transitively **Microsoft.Data.Sqlite**).
+**Prerequisites:** .NET 11 (`net11.0`). Depends on **Novolis.Storage.Sqlite** (and transitively **Microsoft.Data.Sqlite**).
 
 Source: GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`).
 

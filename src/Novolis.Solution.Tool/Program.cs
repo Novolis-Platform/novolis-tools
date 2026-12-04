@@ -122,7 +122,7 @@ internal static class Program
               verify [--root <workspace>]
               topology <solution.slnx> [--json]
               catalog <solution.slnx> [--configuration Debug] [--platform AnyCPU]
-                      [--framework net10.0] [--allow-evaluation]
+                      [--framework net11.0] [--allow-evaluation]
                       [--allow-design-time-builds] [--json]
             """);
         return 0;

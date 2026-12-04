@@ -14,7 +14,7 @@ Cross-platform Novolis package installer and launcher distributed as a .NET glob
 dotnet tool install -g Novolis.Install
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (`net10.0`).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (`net11.0`).
 
 ## Quick start
 

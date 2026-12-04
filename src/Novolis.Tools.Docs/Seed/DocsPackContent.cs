@@ -87,7 +87,7 @@ public static class DocsPackContent
 
             ## Prerequisites
 
-            - [.NET 10 SDK](https://dotnet.microsoft.com/download)
+            - [.NET 11 SDK](https://dotnet.microsoft.com/download)
             - GitHub Packages auth for ``Novolis.*`` (see [nuget-only-policy](https://github.com/{Org}/novolis-governance/blob/main/docs/nuget-only-policy.md))
 
             Configure GPR once from a sibling ``novolis-governance`` checkout:

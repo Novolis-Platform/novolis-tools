@@ -16,7 +16,7 @@ Use this when you need a small shell or script surface over a document database 
 dotnet add package Novolis.Tools.LiteDb --version 2026.1.*
 ```
 
-**Prerequisites:** .NET 10 (`net10.0`). Depends on **Novolis.Storage.LiteDb** (and transitively **LiteDB**).
+**Prerequisites:** .NET 11 (`net11.0`). Depends on **Novolis.Storage.LiteDb** (and transitively **LiteDB**).
 
 Source: GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`).
 
