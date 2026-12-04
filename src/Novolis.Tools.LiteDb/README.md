@@ -13,7 +13,7 @@ Use this when you need a small shell or script surface over a document database 
 ## Install
 
 ```powershell
-dotnet add package Novolis.Tools.LiteDb --version 2026.1.*
+dotnet add package Novolis.Tools.LiteDb --version 2027.0.*
 ```
 
 **Prerequisites:** .NET 11 (`net11.0`). Depends on **Novolis.Storage.LiteDb** (and transitively **LiteDB**).

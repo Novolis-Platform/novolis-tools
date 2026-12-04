@@ -13,7 +13,7 @@ Use this when you need a small REPL or script surface over a `.db` file that sto
 ## Install
 
 ```powershell
-dotnet add package Novolis.Tools.Sqlite --version 2026.1.*
+dotnet add package Novolis.Tools.Sqlite --version 2027.0.*
 ```
 
 **Prerequisites:** .NET 11 (`net11.0`). Depends on **Novolis.Storage.Sqlite** (and transitively **Microsoft.Data.Sqlite**).

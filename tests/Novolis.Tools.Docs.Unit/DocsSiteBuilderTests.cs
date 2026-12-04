@@ -1,4 +1,4 @@
-﻿using Novolis.Tools.Docs;
+using Novolis.Tools.Docs;
 using Novolis.Tools.Docs.Graph;
 using Novolis.Tools.Docs.Markdown;
 using Novolis.Tools.Docs.Marketing;
@@ -204,7 +204,7 @@ public sealed class DocsSiteBuilderTests
                     {
                         Name = "novolis-sample",
                         PackageCount = 1,
-                        GprVersion = "2026.1.1.1",
+                        GprVersion = "2027.0.0.1",
                         ReleaseTag = "v9",
                         ReleaseUrl = releaseUrl,
                     },

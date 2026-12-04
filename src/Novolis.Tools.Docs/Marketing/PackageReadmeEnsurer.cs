@@ -69,7 +69,7 @@ public static partial class PackageReadmeEnsurer
 
                 ## Support
 
-                Pre-release packages publish continuously to GitHub Packages as 2026.1.*.
+                Pre-release packages publish continuously to GitHub Packages as 2027.0.*.
                 """;
             WriteUtf8NoBom(readmePath, content.TrimEnd() + Environment.NewLine);
             return true;

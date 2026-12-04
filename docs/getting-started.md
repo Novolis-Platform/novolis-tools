@@ -32,7 +32,7 @@ dotnet run --project d:\novolis\novolis-tools\src\Novolis.Tools.Docs.Cli -- grap
 After publish to GitHub Packages:
 
 ```powershell
-dotnet tool install --global Novolis.Tools.Docs.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.Docs.Cli --version 2027.0.*
 novolis-docs scaffold --title "My Feature" --out d:\temp\my-docs
 ```
 
@@ -46,7 +46,7 @@ dotnet run --project d:\novolis\novolis-tools\src\Novolis.Tools.Coverage.Cli -- 
 ```
 
 ```powershell
-dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2027.0.*
 novolis-coverage collect --platform --skip-build --fail-below -1 --out d:\novolis\coverage
 ```
 
@@ -70,7 +70,7 @@ top-level statements, directives, generated content, or shared project reference
 are retained.
 
 ```powershell
-dotnet tool install --global Novolis.Tools.CodeLayout.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.CodeLayout.Cli --version 2027.0.*
 novolis-code-layout detect d:\novolis\Novolis.Platform.slnx
 ```
 
@@ -85,7 +85,7 @@ dotnet run --project d:\novolis\novolis-tools\src\Novolis.Tools.Sqlite.Cli -- d:
 ```
 
 ```powershell
-dotnet tool install --global Novolis.Tools.Sqlite.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.Sqlite.Cli --version 2027.0.*
 novolis-sqlite d:\temp\app.db --read-only
 ```
 
@@ -99,7 +99,7 @@ dotnet run --project d:\novolis\novolis-tools\src\Novolis.Tools.LiteDb.Cli -- d:
 ```
 
 ```powershell
-dotnet tool install --global Novolis.Tools.LiteDb.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.LiteDb.Cli --version 2027.0.*
 novolis-litedb d:\temp\app.db --read-only
 ```
 
@@ -116,11 +116,11 @@ novolis-litedb d:\temp\app.db --read-only
 | `Novolis.Tools.LiteDb` | LiteDB session helpers (depends on `Novolis.Storage.LiteDb`) |
 
 ```powershell
-dotnet add package Novolis.Tools.Docs --version 2026.1.*
-dotnet add package Novolis.Tools.MarkdownPdf --version 2026.1.*
-dotnet add package Novolis.Tools.Coverage --version 2026.1.*
-dotnet add package Novolis.Tools.Sqlite --version 2026.1.*
-dotnet add package Novolis.Tools.LiteDb --version 2026.1.*
+dotnet add package Novolis.Tools.Docs --version 2027.0.*
+dotnet add package Novolis.Tools.MarkdownPdf --version 2027.0.*
+dotnet add package Novolis.Tools.Coverage --version 2027.0.*
+dotnet add package Novolis.Tools.Sqlite --version 2027.0.*
+dotnet add package Novolis.Tools.LiteDb --version 2027.0.*
 ```
 
 When you need typed repositories in an app, reference the Storage packages directly. When you need to peek at the files those packages wrote, use these Tools packages (or their CLIs).

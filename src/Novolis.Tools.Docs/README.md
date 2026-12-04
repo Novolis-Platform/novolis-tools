@@ -11,7 +11,7 @@ Markdown-first documentation builders with **Mermaid** relationship graphs.
 ## Install
 
 ```powershell
-dotnet add package Novolis.Tools.Docs --version 2026.1.*
+dotnet add package Novolis.Tools.Docs --version 2027.0.*
 ```
 
 Source: GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`).

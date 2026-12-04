@@ -11,7 +11,7 @@ Shared Spectre.Console chrome for Novolis developer CLIs: result tables, help pa
 ## Install
 
 ```powershell
-dotnet add package Novolis.Tools.Cli --version 2026.1.*
+dotnet add package Novolis.Tools.Cli --version 2027.0.*
 ```
 
 ## Quick start

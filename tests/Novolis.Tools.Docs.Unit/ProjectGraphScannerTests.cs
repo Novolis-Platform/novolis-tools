@@ -1,4 +1,4 @@
-﻿using Novolis.Tools.Docs;
+using Novolis.Tools.Docs;
 using Novolis.Tools.Docs.Graph;
 using Novolis.Tools.Docs.Markdown;
 using Novolis.Tools.Docs.Marketing;
@@ -22,7 +22,7 @@ public sealed class ProjectGraphScannerTests
             <Project Sdk="Microsoft.NET.Sdk">
               <ItemGroup>
                 <ProjectReference Include="..\B\B.csproj" />
-                <PackageReference Include="Novolis.Math.Core" Version="2026.1.*" />
+                <PackageReference Include="Novolis.Math.Core" Version="2027.0.*" />
                 <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
               </ItemGroup>
             </Project>

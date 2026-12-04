@@ -11,7 +11,7 @@
 ## Install
 
 ```powershell
-dotnet tool install --global Novolis.Tools.Sqlite.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.Sqlite.Cli --version 2027.0.*
 ```
 
 ## Pit of success

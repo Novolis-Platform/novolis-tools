@@ -7,7 +7,7 @@ time-span of CPU, process, memory, GPU, network, and screen-topology data.
 ## Install
 
 ```powershell
-dotnet tool install --global Novolis.Tools.SystemMetrics.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.SystemMetrics.Cli --version 2027.0.*
 ```
 
 ## Quick start

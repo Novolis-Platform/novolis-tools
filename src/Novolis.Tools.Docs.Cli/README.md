@@ -11,7 +11,7 @@
 ## Install
 
 ```powershell
-dotnet tool install --global Novolis.Tools.Docs.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.Docs.Cli --version 2027.0.*
 ```
 
 ## Quick start

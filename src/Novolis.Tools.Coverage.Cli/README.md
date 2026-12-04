@@ -12,7 +12,7 @@ merge HTML reports, analyze package gaps, and write a single CRAP risk markdown 
 ## Install
 
 ```powershell
-dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2027.0.*
 ```
 
 Requires .NET 11 SDK and `reportgenerator` (auto-installed on first run if missing):

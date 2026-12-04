@@ -13,8 +13,8 @@ Library for org / Platform.slnx Cobertura collection, package gap analysis, CRAP
 ## Install
 
 ```powershell
-dotnet add package Novolis.Tools.Coverage --version 2026.1.*
-dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2026.1.*
+dotnet add package Novolis.Tools.Coverage --version 2027.0.*
+dotnet tool install --global Novolis.Tools.Coverage.Cli --version 2027.0.*
 ```
 
 ## Quick start

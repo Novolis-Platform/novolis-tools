@@ -8,8 +8,8 @@ public sealed class OrgStatusSnapshotTests
     [Test]
     public async Task Latest_Picks_Highest_Dotted_Version()
     {
-        var latest = OrgVersions.Latest(["2026.1.1.9", "2026.1.1.41", ""]);
-        await Assert.That(latest).IsEqualTo("2026.1.1.41");
+        var latest = OrgVersions.Latest(["2027.0.0.9", "2027.0.0.41", ""]);
+        await Assert.That(latest).IsEqualTo("2027.0.0.41");
     }
 
     [Test]
@@ -47,7 +47,7 @@ public sealed class OrgStatusSnapshotTests
                 new OrgRepoFacts(
                     "novolis-physics",
                     2,
-                    "2026.1.1.41",
+                    "2027.0.0.41",
                     "2026.1.0.3",
                     new OrgWorkflowFact("merge.yml", "success", "merge", "https://github.com/Novolis-Platform/novolis-physics/actions/runs/3", "2026-09-29T10:00:00Z", null),
                     null,
@@ -67,7 +67,7 @@ public sealed class OrgStatusSnapshotTests
         await Assert.That(markdown).Contains("`v1.2.3`");
         await Assert.That(markdown).Contains("2 assets");
         await Assert.That(markdown).Contains("What we have");
-        await Assert.That(markdown).Contains("`2026.1.1.41`");
+        await Assert.That(markdown).Contains("`2027.0.0.41`");
         await Assert.That(markdown).Contains("nuget.org");
         await Assert.That(markdown).Contains("`2026.1.0.3`");
         await Assert.That(snapshot.FailedCount).IsEqualTo(2);
@@ -87,7 +87,7 @@ public sealed class OrgStatusSnapshotTests
         await Assert.That(html).Contains("2 assets");
         var physics = OrgStatusHtml.CardFacts(snapshot.Repos.First(r => r.Name == "novolis-physics"), "Novolis-Platform");
         await Assert.That(physics).Contains("Packages");
-        await Assert.That(physics).Contains("2026.1.1.41");
+        await Assert.That(physics).Contains("2027.0.0.41");
         await Assert.That(physics).Contains("2026.1.0.3");
         await Assert.That(physics).Contains("https://github.com/Novolis-Platform/novolis-physics/releases/tag/2026.1.0");
         await Assert.That(physics).Contains("packages?repo_name=novolis-physics");
@@ -110,7 +110,7 @@ public sealed class OrgStatusSnapshotTests
                 new OrgRepoFacts(
                     "novolis-tools",
                     1,
-                    "2026.1.1.1",
+                    "2027.0.0.1",
                     "",
                     new OrgWorkflowFact(
                         "merge.yml",

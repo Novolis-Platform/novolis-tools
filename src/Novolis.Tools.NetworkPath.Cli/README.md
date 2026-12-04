@@ -10,7 +10,7 @@ addresses; use `--show-addresses` for an intentional local diagnostic.
 ## Install
 
 ```powershell
-dotnet tool install --global Novolis.Tools.NetworkPath.Cli --version 2026.1.*
+dotnet tool install --global Novolis.Tools.NetworkPath.Cli --version 2027.0.*
 ```
 
 ## Examples
