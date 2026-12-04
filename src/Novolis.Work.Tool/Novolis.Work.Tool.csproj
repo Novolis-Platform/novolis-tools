@@ -14,6 +14,7 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
     <LibraryReference Include="Novolis.Workspaces.Ledger" />
     <LibraryReference Include="Novolis.Workspaces.Ledger.Git" />
+    <LibraryReference Include="Novolis.Workspaces.Ledger.DotNet" />
     <LibraryReference Include="Novolis.IO.Paths" />
   </ItemGroup>
 </Project>

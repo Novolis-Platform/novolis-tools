@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Novolis.IO.Paths;
 using Novolis.Workspaces.Ledger;
+using Novolis.Workspaces.Ledger.DotNet;
 using Novolis.Workspaces.Ledger.Git;
 
 namespace Novolis.Work.Tool;
@@ -22,6 +23,7 @@ internal static class Program
                 "active" => Active(args),
                 "open" => Open(args),
                 "footprint" => Footprint(args),
+                "impact" => Impact(args),
                 "observe" => Observe(args),
                 "receipt" => Receipt(args),
                 "waive" => Waive(args),
@@ -148,6 +150,31 @@ internal static class Program
         return 0;
     }
 
+    static int Impact(string[] args)
+    {
+        var ledger = OpenLedger(args);
+        var active = RequireActiveItem(ledger);
+        var snapshot = Capture(args);
+        var footprint = snapshot.Footprint(active);
+        var impact = DotNetForestImpact.Compute(footprint, snapshot.CheckoutRoot);
+        if (HasFlag(args, "--json"))
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                active = active.Id,
+                footprint = footprint.ChangedRepos,
+                impact = impact.Nodes,
+            }, JsonOptions));
+            return 0;
+        }
+
+        Console.WriteLine($"active {active.Id}");
+        Console.WriteLine($"footprint {footprint.ChangedRepos.Count}");
+        foreach (var node in impact.Nodes)
+            Console.WriteLine(node);
+        return 0;
+    }
+
     static int Observe(string[] args)
     {
         var text = GetOption(args, "--text")
@@ -238,8 +265,7 @@ internal static class Program
         var active = RequireActiveItem(ledger);
         var snapshot = Capture(args);
         var footprint = snapshot.Footprint(active);
-        // Impact without DotNet graph: treat changed repos as the impact set.
-        var impact = new WorkItemImpact(footprint.ChangedRepos);
+        var impact = DotNetForestImpact.Compute(footprint, snapshot.CheckoutRoot);
         if (WorkLedger.IsImpactCovered(active, impact))
         {
             Console.WriteLine($"covered {active.Id}");
@@ -247,7 +273,7 @@ internal static class Program
         }
 
         Console.Error.WriteLine(
-            $"Work item {active.Id} has unevaluated impact ({footprint.ChangedRepos.Count} repos). Add a receipt or waive.");
+            $"Work item {active.Id} has unevaluated impact ({impact.Nodes.Count} nodes). Add a receipt or waive.");
         return 2;
     }
 
@@ -278,6 +304,7 @@ internal static class Program
               active              Show the active work item
               open                Create a work item, snapshot SHAs, set active
               footprint           Repos changed since the active item opened
+              impact              Downstream packages and repos from the footprint
               observe             Append a note to the active (or --id) item
               receipt             Record a proof command
               waive               Waive an impact target
