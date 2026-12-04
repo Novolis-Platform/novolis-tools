@@ -7,6 +7,7 @@
     <PackageTags>novolis;csharp;code-quality;readability;slnx;roslyn;tooling</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+    <NovolisReadabilityComplexity>false</NovolisReadabilityComplexity>
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
