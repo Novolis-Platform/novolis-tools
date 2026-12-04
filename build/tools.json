@@ -197,6 +197,18 @@
         "tests/Novolis.Tools.Doom.Unit/**",
         "Directory.Packages.props"
       ]
+    },
+    {
+      "key": "work",
+      "displayName": "Novolis Work",
+      "project": "src/Novolis.Work.Tool/Novolis.Work.Tool.csproj",
+      "packageId": "Novolis.Work.Tool",
+      "command": "novolis-work",
+      "tests": [],
+      "changedPathGlobs": [
+        "src/Novolis.Work.Tool/**",
+        "Directory.Packages.props"
+      ]
     }
   ]
 }

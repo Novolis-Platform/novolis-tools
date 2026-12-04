@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>novolis-work</ToolCommandName>
+    <PackageId>Novolis.Work.Tool</PackageId>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Novolis.Work.Tool</RootNamespace>
+    <Description>Work-item ledger CLI over a whole multi-repo checkout.</Description>
+    <PackageTags>novolis;work;ledger;git;forest</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <LibraryReference Include="Novolis.Workspaces.Ledger" />
+    <LibraryReference Include="Novolis.Workspaces.Ledger.Git" />
+    <LibraryReference Include="Novolis.IO.Paths" />
+  </ItemGroup>
+</Project>
