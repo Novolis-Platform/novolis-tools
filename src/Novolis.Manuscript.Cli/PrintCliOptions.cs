@@ -10,13 +10,16 @@ sealed class PrintCliOptions
     public string? Book { get; init; }
     public string? PrintSettings { get; init; }
     public bool Reference { get; init; }
+    public bool All { get; init; }
     public bool Debug { get; init; }
+    public string? DiagnosticsPath { get; init; }
     public BookPdfOutput PdfOutput { get; init; } = BookPdfOutput.Combine;
 
     public static PrintCliOptions Parse(string[] args)
     {
-        string? workspace = null, series = null, book = null, printSettings = null;
+        string? workspace = null, series = null, book = null, printSettings = null, diagnostics = null;
         var reference = false;
+        var all = false;
         var debug = false;
         var help = false;
         var combine = false;
@@ -47,6 +50,12 @@ sealed class PrintCliOptions
                 case "--reference":
                     reference = true;
                     break;
+                case "--all":
+                    all = true;
+                    break;
+                case "--diagnostics":
+                    diagnostics = Need();
+                    break;
                 case "--debug":
                     debug = true;
                     break;
@@ -64,6 +73,9 @@ sealed class PrintCliOptions
             }
         }
 
+        if (all && reference)
+            throw new InvalidOperationException("Use --all or --reference, not both.");
+
         return new PrintCliOptions
         {
             Help = help,
@@ -72,7 +84,9 @@ sealed class PrintCliOptions
             Book = book,
             PrintSettings = printSettings,
             Reference = reference,
+            All = all,
             Debug = debug,
+            DiagnosticsPath = diagnostics,
             PdfOutput = ResolvePdfOutput(combine, chapters, both),
         };
     }

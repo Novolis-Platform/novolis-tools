@@ -49,6 +49,7 @@
     <Project Path="tests/Novolis.AssetStudio.Unit/Novolis.AssetStudio.Unit.csproj" />
     <Project Path="tests/Novolis.Tools.Sqlite.Unit/Novolis.Tools.Sqlite.Unit.csproj" />
     <Project Path="tests/Novolis.Tools.SystemMetrics.Cli.Unit/Novolis.Tools.SystemMetrics.Cli.Unit.csproj" />
+    <Project Path="tests/Novolis.Manuscript.Cli.Unit/Novolis.Manuscript.Cli.Unit.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/ToolsManifest/ToolsManifest.csproj" />
