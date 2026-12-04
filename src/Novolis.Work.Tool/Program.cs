@@ -309,9 +309,9 @@ internal static class Program
               receipt             Record a proof command
               waive               Waive an impact target
               close               Close a work item and clear active when matched
-              require-active      Exit 2 when no active item (agent gate)
+              require-active      Exit 2 when no active item (optional check)
               record-edit         Attribute a file path to the active item
-              require-covered     Exit 2 when footprint impact is unevaluated
+              require-covered     Exit 2 when footprint impact is unevaluated (optional)
 
             Common options:
               --root <path>       Checkout root (default: resolve CheckoutRoot)
