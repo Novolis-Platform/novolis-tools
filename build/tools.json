@@ -132,9 +132,12 @@
       "project": "src/Novolis.Manuscript.Cli/Novolis.Manuscript.Cli.csproj",
       "packageId": "Novolis.Manuscript.Cli",
       "command": "novolis-manuscript",
-      "tests": [],
+      "tests": [
+        "tests/Novolis.Manuscript.Cli.Unit/Novolis.Manuscript.Cli.Unit.csproj"
+      ],
       "changedPathGlobs": [
         "src/Novolis.Manuscript.Cli/**",
+        "tests/Novolis.Manuscript.Cli.Unit/**",
         "Directory.Packages.props"
       ]
     },
