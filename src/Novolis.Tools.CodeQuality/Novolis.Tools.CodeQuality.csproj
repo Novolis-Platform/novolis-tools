@@ -8,6 +8,8 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <NovolisReadabilityComplexity>false</NovolisReadabilityComplexity>
+    <!-- This package hosts the scanner; analyzer dogfooding would fail on the scanner itself. -->
+    <NoWarn>$(NoWarn);NOV2301</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
