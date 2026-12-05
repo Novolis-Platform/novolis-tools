@@ -11,7 +11,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Novolis.AssetStudio.Authoring\Novolis.AssetStudio.Authoring.csproj" />
+    <LibraryReference Include="Novolis.AssetStudio.Authoring" />
     <ProjectReference Include="..\Novolis.AssetStudio.Export\Novolis.AssetStudio.Export.csproj" />
     <ProjectReference Include="..\Novolis.AssetStudio.Import\Novolis.AssetStudio.Import.csproj" />
     <LibraryReference Include="Novolis.Visual.Baking" />

@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="Azure.Core" />
     <LibraryReference Include="Novolis.Audio.Voice.AzureSpeech" />
+    <LibraryReference Include="Novolis.Audio.Voice.EdgeTts.Manuscript" />
     <LibraryReference Include="Novolis.IO.Paths" />
     <LibraryReference Include="Novolis.Manuscript" />
     <LibraryReference Include="Novolis.Manuscript.Editorial" />
