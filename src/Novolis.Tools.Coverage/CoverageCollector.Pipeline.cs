@@ -87,41 +87,13 @@ internal sealed class CoverageCollectOrchestrator
     var allCobertura = PreferPersistedCobertura(
       paths.ReportDir,
       BuildPerRepoReportsAndCobertura(repoResults, paths.ReportDir));
-    EnrichRepoPercents(repoResults, paths.ReportDir);
-
-    var (aggLine, aggBranch, htmlIndex) = MergeAggregateReport(
-      allCobertura, prepared.Root, prepared.OutputDir, paths.ReportDir);
-    htmlIndex = FlattenHtmlReportIfRequested(options.FlattenHtml, htmlIndex, prepared.OutputDir, paths.ReportDir);
-
-    var elapsed = (DateTime.UtcNow - prepared.StartedUtc).TotalSeconds;
-    var (mdPath, jsonPath) = await WriteCollectSummariesAsync(
+    return await FinalizeCollectRunAsync(
       options,
       prepared,
-      elapsed,
-      aggLine,
-      aggBranch,
+      paths,
       repoResults,
+      allCobertura,
       cancellationToken).ConfigureAwait(false);
-
-    LogRepoTableAndSummary(repoResults, mdPath, jsonPath, htmlIndex, aggLine, aggBranch, elapsed);
-    var (gateFailed, gateMessage) = EvaluateCoverageGate(prepared.FailBelow, aggLine, aggBranch);
-    if (gateFailed && gateMessage is not null)
-      _log.WriteLine(gateMessage);
-    LogFailedRepos(repoResults);
-    OpenReportIfRequested(options.OpenReport, htmlIndex);
-
-    return new CoverageCollectResult
-    {
-      OutputDir = prepared.OutputDir,
-      HtmlIndexPath = htmlIndex,
-      SummaryMarkdownPath = mdPath,
-      AggregateLinePercent = aggLine,
-      AggregateBranchPercent = aggBranch,
-      DurationSeconds = elapsed,
-      Repos = repoResults,
-      GateFailed = gateFailed,
-      GateMessage = gateMessage,
-    };
   }
 
   private async Task<(string MdPath, string JsonPath)> WriteCollectSummariesAsync(
@@ -352,7 +324,7 @@ internal sealed class CoverageCollectOrchestrator
   }
 
   private (double? AggLine, double? AggBranch, string? HtmlIndex) MergeAggregateReport(
-    List<string> allCobertura,
+    IReadOnlyList<string> allCobertura,
     string root,
     string outputDir,
     string reportDir)
@@ -367,7 +339,7 @@ internal sealed class CoverageCollectOrchestrator
     return (aggLine, aggBranch, htmlIndex);
   }
 
-  private void RunReportGeneratorMerge(List<string> allCobertura, string outputDir, string reportDir)
+  private void RunReportGeneratorMerge(IReadOnlyList<string> allCobertura, string outputDir, string reportDir)
   {
     _log.WriteLine();
     _log.WriteLine($"Merging {allCobertura.Count} cobertura file(s) with ReportGenerator...");
@@ -511,5 +483,50 @@ internal sealed class CoverageCollectOrchestrator
       FileName = htmlIndex,
       UseShellExecute = true,
     });
+  }
+
+  private async Task<CoverageCollectResult> FinalizeCollectRunAsync(
+    CoverageCollectOptions options,
+    CollectPreparedRun prepared,
+    CollectPaths paths,
+    List<CoverageRepoResult> repoResults,
+    IReadOnlyList<string> allCobertura,
+    CancellationToken cancellationToken)
+  {
+    EnrichRepoPercents(repoResults, paths.ReportDir);
+
+    var (aggLine, aggBranch, htmlIndex) = MergeAggregateReport(
+      allCobertura, prepared.Root, prepared.OutputDir, paths.ReportDir);
+    htmlIndex = FlattenHtmlReportIfRequested(options.FlattenHtml, htmlIndex, prepared.OutputDir, paths.ReportDir);
+
+    var elapsed = (DateTime.UtcNow - prepared.StartedUtc).TotalSeconds;
+    var (mdPath, jsonPath) = await WriteCollectSummariesAsync(
+      options,
+      prepared,
+      elapsed,
+      aggLine,
+      aggBranch,
+      repoResults,
+      cancellationToken).ConfigureAwait(false);
+
+    LogRepoTableAndSummary(repoResults, mdPath, jsonPath, htmlIndex, aggLine, aggBranch, elapsed);
+    var (gateFailed, gateMessage) = EvaluateCoverageGate(prepared.FailBelow, aggLine, aggBranch);
+    if (gateFailed && gateMessage is not null)
+      _log.WriteLine(gateMessage);
+    LogFailedRepos(repoResults);
+    OpenReportIfRequested(options.OpenReport, htmlIndex);
+
+    return new CoverageCollectResult
+    {
+      OutputDir = prepared.OutputDir,
+      HtmlIndexPath = htmlIndex,
+      SummaryMarkdownPath = mdPath,
+      AggregateLinePercent = aggLine,
+      AggregateBranchPercent = aggBranch,
+      DurationSeconds = elapsed,
+      Repos = repoResults,
+      GateFailed = gateFailed,
+      GateMessage = gateMessage,
+    };
   }
 }

@@ -52,7 +52,7 @@ public static class TestHostDiscovery
             if (include is { Count: > 0 } && !include.Contains(name))
                 continue;
 
-            var tests = DiscoverTestProjects(dir);
+            var tests = TestHostDiscoveryDiscoverTestProjects.List(dir);
             if (tests.Count == 0)
                 continue;
 
@@ -74,103 +74,6 @@ public static class TestHostDiscovery
         string root,
         string slnxPath,
         IReadOnlySet<string> exclude,
-        IReadOnlySet<string>? include)
-    {
-        var slnxDir = Path.GetDirectoryName(Path.GetFullPath(slnxPath))
-                      ?? throw new InvalidOperationException(slnxPath);
-        var rootFull = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var byRepo = new Dictionary<string, (string Path, List<string> Projects)>(StringComparer.OrdinalIgnoreCase);
-        var reposInSlnx = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var text = File.ReadAllText(slnxPath);
-
-        foreach (Match m in ProjectPathAttr.Matches(text))
-        {
-            var rel = m.Groups[1].Value
-                .Replace('/', Path.DirectorySeparatorChar)
-                .Replace('\\', Path.DirectorySeparatorChar);
-
-            var full = Path.GetFullPath(Path.Combine(slnxDir, rel));
-            if (!full.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            var relFromRoot = full[rootFull.Length..].TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            var segments = relFromRoot.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            if (segments.Length == 0)
-                continue;
-            var repoName = segments[0];
-            if (!repoName.StartsWith("novolis-", StringComparison.OrdinalIgnoreCase))
-                continue;
-            if (exclude.Contains(repoName))
-                continue;
-            if (include is { Count: > 0 } && !include.Contains(repoName))
-                continue;
-
-            reposInSlnx.Add(repoName);
-
-            var isTestsPath = rel.Contains($"{Path.DirectorySeparatorChar}tests{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
-                              || rel.Contains("/tests/", StringComparison.OrdinalIgnoreCase)
-                              || rel.Contains("\\tests\\", StringComparison.OrdinalIgnoreCase);
-            if (!isTestsPath)
-                continue;
-            if (!File.Exists(full))
-                continue;
-            if (!IsTestHostProject(full))
-                continue;
-
-            if (!byRepo.TryGetValue(repoName, out var entry))
-            {
-                entry = (Path.Combine(root, repoName), []);
-                byRepo[repoName] = entry;
-            }
-
-            if (!entry.Projects.Contains(full, StringComparer.OrdinalIgnoreCase))
-                entry.Projects.Add(full);
-        }
-
-        // Meta slnx intentionally omits some test hosts (e.g. Agent.Unit hang under full-platform
-        // parallel). Still cover those libraries when tests exist on disk.
-        foreach (var repoName in reposInSlnx)
-        {
-            if (byRepo.ContainsKey(repoName))
-                continue;
-
-            var repoPath = Path.Combine(root, repoName);
-            var diskTests = DiscoverTestProjects(repoPath);
-            if (diskTests.Count == 0)
-                continue;
-
-            byRepo[repoName] = (repoPath, diskTests.ToList());
-        }
-
-        return byRepo.Keys
-            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
-            .Select(k =>
-            {
-                var e = byRepo[k];
-                return new CoverageRepo
-                {
-                    Name = k,
-                    Path = e.Path,
-                    Solution = slnxPath,
-                    TestProjects = e.Projects,
-                };
-            })
-            .ToList();
-    }
-
-    private static IReadOnlyList<string> DiscoverTestProjects(string repoPath)
-    {
-        var list = new List<string>();
-        var testsRoot = Path.Combine(repoPath, "tests");
-        if (!Directory.Exists(testsRoot))
-            return list;
-
-        foreach (var proj in Directory.EnumerateFiles(testsRoot, "*.csproj", SearchOption.AllDirectories))
-        {
-            if (IsTestHostProject(proj))
-                list.Add(proj);
-        }
-
-        return list;
-    }
+        IReadOnlySet<string>? include) =>
+        TestHostDiscoveryPlatformSlnx.Discover(root, slnxPath, exclude, include, ProjectPathAttr);
 }
