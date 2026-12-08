@@ -2,8 +2,8 @@
 
 CalVer `YEAR.MAJOR.MINOR.BUILD` via `build/version.json` and merge CI (`github.run_number` as BUILD).
 
-- **Merge to `main`** (package-surface changes) → pack, GitHub Packages, and nuget.org (`merge.yml`), same as library packages
-- **GitHub Release** → the same pack and publish again, and the packages are attached to that release (`release.yml`)
+- **Merge to `main`** (package-surface changes) → pack and GitHub Packages (`merge.yml`)
+- **nuget.org** → `release.yml`. The trusted-publishing policy for this repo names that file, so `NuGet/login` cannot run from `merge.yml`. A successful merge that packed packages starts this push. A GitHub Release packs again, pushes both feeds, and attaches the packages to the release.
 
 See [release policy](https://github.com/Novolis-Platform/novolis-governance/blob/main/docs/release-policy.md).
 
