@@ -23,6 +23,7 @@
     <PackageVersion Include="SkiaSharp.NativeAssets.Win32" Version="4.153.1" />
     <PackageVersion Include="Svg.Skia" Version="5.2.3" />
     <PackageVersion Include="Novolis.Documents" Version="2027.0.*" />
+    <PackageVersion Include="Novolis.Documents.Layout" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Documents.Skia" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Audio.Voice.AzureSpeech" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Audio.Voice.EdgeTts" Version="2027.0.*" />

@@ -20,6 +20,12 @@
     <LibraryReference Include="Novolis.Manuscript.Export.Audio" />
     <LibraryReference Include="Novolis.Manuscript.Export.Markdown" />
     <LibraryReference Include="Novolis.Manuscript.Export.Pdf" />
+    <!-- Direct 2027.0.* floats. A packed nuspec cannot keep a wildcard, so a transitive minimum would bundle the oldest compatible build. -->
+    <LibraryReference Include="Novolis.Documents" />
+    <LibraryReference Include="Novolis.Documents.Layout" />
+    <LibraryReference Include="Novolis.Documents.Skia" />
+    <LibraryReference Include="Novolis.Markup.Markdown" />
+    <LibraryReference Include="Novolis.Markup.Markdown.Documents" />
     <LibraryReference Include="Novolis.Manuscript.IO" />
     <LibraryReference Include="Novolis.Manuscript.Metrics" />
   </ItemGroup>
