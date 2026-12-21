@@ -16,14 +16,19 @@ public sealed class CadCliAppTests
             var stl = Path.Combine(dir, "plate.stl");
             var scene = Path.Combine(dir, "plate.nov3djson");
             var phys = Path.Combine(dir, "plate.cadphys.json");
-            CadModel.Workplane("XZ").Box(0.08f, 0.01f, 0.06f).Save(cad);
+            var png = Path.Combine(dir, "plate.png");
+            var svg = Path.Combine(dir, "plate.svg");
+            CadModel.Workplane(CadPlane.Xz).Box(0.08f, 0.01f, 0.06f).Save(cad);
 
             await Assert.That(CadCliApp.Describe(cad)).IsEqualTo(0);
-            await Assert.That(CadCliApp.Export(cad, scene, phys, stl)).IsEqualTo(0);
+            await Assert.That(CadCliApp.Export(cad, scene, phys, stl, png, svg)).IsEqualTo(0);
             await Assert.That(File.Exists(stl)).IsTrue();
             await Assert.That(File.Exists(scene)).IsTrue();
             await Assert.That(File.Exists(phys)).IsTrue();
+            await Assert.That(File.Exists(png)).IsTrue();
+            await Assert.That(File.Exists(svg)).IsTrue();
             await Assert.That(File.ReadAllText(stl)).Contains("facet normal");
+            await Assert.That(File.ReadAllText(svg)).Contains("<polygon");
         }
         finally
         {
@@ -41,6 +46,7 @@ public sealed class CadCliAppTests
             var script = Path.Combine(dir, "plate.cs");
             var cad = Path.Combine(dir, "plate.cadjson");
             var stl = Path.Combine(dir, "plate.stl");
+            var png = Path.Combine(dir, "plate.png");
             await File.WriteAllTextAsync(Path.Combine(dir, "NuGet.config"), """
                 <?xml version="1.0" encoding="utf-8"?>
                 <configuration>
@@ -72,20 +78,21 @@ public sealed class CadCliAppTests
                 return CadScript.Run(args, Build);
 
                 static CadModel Build() =>
-                    CadModel.Workplane("XZ")
+                    CadModel.Workplane(CadPlane.Xz)
                         .Box(0.080f, 0.010f, 0.060f)
-                        .Faces(">Y")
+                        .Faces(CadFace.PlusY)
                         .Workplane()
                         .Hole(0.008f)
                         .Model;
                 """);
 
-            var code = CadCliApp.Run(script, cad, stl, scene: null, phys: null);
+            var code = CadCliApp.Run(script, cad, stl, scene: null, phys: null, png, svg: null);
             await Assert.That(code).IsEqualTo(0);
             await Assert.That(File.Exists(cad)).IsTrue();
             await Assert.That(File.Exists(stl)).IsTrue();
+            await Assert.That(File.Exists(png)).IsTrue();
             var describe = CadQuery.Describe(CadQuery.Load(cad));
-            await Assert.That(describe).Contains("boolean=1");
+            await Assert.That(describe).Contains("Boolean=1");
         }
         finally
         {

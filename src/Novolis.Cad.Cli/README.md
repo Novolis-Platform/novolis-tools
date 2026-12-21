@@ -19,9 +19,9 @@ Requires .NET 11 SDK. Scripts use `Novolis.Cad.Query`.
 ## Quick start
 
 ```powershell
-novolis-cad run d:\parts\plate.cs --out d:\parts\plate.cadjson --stl d:\parts\plate.stl
+novolis-cad run d:\parts\plate.cs --out d:\parts\plate.cadjson --stl d:\parts\plate.stl --png d:\parts\plate.png --svg d:\parts\plate.svg
 novolis-cad describe d:\parts\plate.cadjson
-novolis-cad export d:\parts\plate.cadjson --scene d:\parts\plate.nov3djson --phys d:\parts\plate.cadphys.json --stl d:\parts\plate.stl
+novolis-cad export d:\parts\plate.cadjson --scene d:\parts\plate.nov3djson --phys d:\parts\plate.cadphys.json --stl d:\parts\plate.stl --png d:\parts\plate.png --svg d:\parts\plate.svg
 ```
 
 A script is a C# file-based app that calls `CadScript.Run(args, Build)`:
@@ -39,18 +39,18 @@ using Novolis.Cad.Query;
 return CadScript.Run(args, Build);
 
 static CadModel Build() =>
-    CadModel.Workplane("XZ")
+    CadModel.Workplane(CadPlane.Xz)
         .Box(0.080f, 0.010f, 0.060f)
-        .Faces(">Y")
+        .Faces(CadFace.PlusY)
         .Workplane()
         .Hole(0.008f)
         .Model;
 ```
 
-Restore `Novolis.*` from GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`).
+Restore `Novolis.*` from GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`). Preview cameras default to 45° orbit and 45° elevation, aimed at the workspace origin.
 
 ## Related
 
 | Package | Notes |
 |---------|-------|
-| `Novolis.Cad.Query` | Fluent Workplane API |
+| `Novolis.Cad.Query` | Typed Workplane API |
