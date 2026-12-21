@@ -114,6 +114,7 @@ flowchart TB
 | `Novolis.Solution.Tool` | `novolis-solution` typed SLNX topology and catalog queries |
 | `Novolis.Xsd.Tool` | `novolis-xsd` XSD / UBL / Peppol source generation |
 | `Novolis.Install` | `novolis` registry search, diagnostics, and package lifecycle command |
+| `Novolis.Cad.Cli` | `novolis-cad` fluent CAD script runner and `.cadjson` describe/export |
 
 ## Quick start
 

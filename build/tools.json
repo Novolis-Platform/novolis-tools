@@ -209,6 +209,21 @@
         "src/Novolis.Work.Tool/**",
         "Directory.Packages.props"
       ]
+    },
+    {
+      "key": "cad",
+      "displayName": "Novolis Cad",
+      "project": "src/Novolis.Cad.Cli/Novolis.Cad.Cli.csproj",
+      "packageId": "Novolis.Cad.Cli",
+      "command": "novolis-cad",
+      "tests": [
+        "tests/Novolis.Cad.Cli.Unit/Novolis.Cad.Cli.Unit.csproj"
+      ],
+      "changedPathGlobs": [
+        "src/Novolis.Cad.Cli/**",
+        "tests/Novolis.Cad.Cli.Unit/**",
+        "Directory.Packages.props"
+      ]
     }
   ]
 }

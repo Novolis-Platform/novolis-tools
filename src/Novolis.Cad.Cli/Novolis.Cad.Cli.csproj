@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackageId>Novolis.Cad.Cli</PackageId>
+    <Description>dotnet tool novolis-cad — run fluent CAD scripts and describe/export .cadjson documents.</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>novolis-cad</ToolCommandName>
+    <RootNamespace>Novolis.Cad.Cli</RootNamespace>
+    <PackageTags>novolis;cad;cadjson;dotnet-tool;query</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <LibraryReference Include="Novolis.Cad.Query" />
+    <LibraryReference Include="Novolis.Cad.Primitives" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+</Project>

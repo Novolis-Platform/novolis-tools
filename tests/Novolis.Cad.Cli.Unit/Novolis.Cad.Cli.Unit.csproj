@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Novolis.Cad.Cli.Unit</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <LibraryReference Include="Novolis.Cad.Query" />
+    <ProjectReference Include="..\..\src\Novolis.Cad.Cli\Novolis.Cad.Cli.csproj" />
+  </ItemGroup>
+</Project>
