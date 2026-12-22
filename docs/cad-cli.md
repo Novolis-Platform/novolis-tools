@@ -319,7 +319,7 @@ novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR
 novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
 
-`export` needs at least one of `--stl`, `--obj`, `--step`, `--dxf`, `--bom`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL, OBJ, STEP, and previews to one solid. `--bom` writes JSON or CSV from the path extension. `measure` reports volume, area, mass, weight, centroid, and buoyancy. `--fluid` is `freshwater`, `seawater`, or a density in kg/m³. Set density with `material --value steel` or `properties.density`. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
+`export` needs at least one of `--stl`, `--obj`, `--step`, `--dxf`, `--bom`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL, OBJ, STEP, and previews to one solid. `--bom` writes JSON or CSV from the path extension. `--phys` writes primitive colliders for an intact box, sphere, or cylinder, and `triangleMesh` colliders for cuts, stored meshes, cones, and wedges. `measure` reports volume, area, mass, weight, centroid, and buoyancy. `--fluid` is `freshwater`, `seawater`, or a density in kg/m³. Set density with `material --value steel` or `properties.density`. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
 
 `draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the drawn mesh size. `--name` draws one solid. `--space`, `--layer`, and `--tag` keep only the classified entities.
 
