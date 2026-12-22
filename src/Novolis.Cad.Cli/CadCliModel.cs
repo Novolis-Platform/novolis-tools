@@ -49,9 +49,7 @@ internal static class CadCliModel
         bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);
-        var body = session.Solid(name);
-        var point = CadCliHost.Face(body, face, wallDegrees).Center.Move(dx, dy);
-        session.Replace(name, CadCliHost.Face(body, face, wallDegrees).Hole(diameter, depth, point));
+        session.Hole(name, face, diameter, depth, dx, dy, wallDegrees);
         return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
     });
 

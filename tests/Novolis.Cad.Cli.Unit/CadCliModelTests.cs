@@ -16,7 +16,7 @@ public sealed class CadCliModelTests
             await Assert.That(CadCliModel.Add(cad, "box", "plate", 0.08f, 0.06f, 0.01f, null, null, null, null, null, null, null, null, json: true)).IsEqualTo(0);
             await Assert.That(CadCliModel.Hole(cad, "plate", "top", 0.008f, null, 0f, 0f, null, null, json: true)).IsEqualTo(0);
             var describe = CadQuery.Describe(CadQuery.Load(cad));
-            await Assert.That(describe).Contains("Boolean=1");
+            await Assert.That(describe).Contains("Hole=1");
 
             var drawing = Path.Combine(dir, "plate.svg");
             await Assert.That(CadCliDraw.Draw(cad, drawing, "front,top", "plate", "plate", json: false)).IsEqualTo(0);

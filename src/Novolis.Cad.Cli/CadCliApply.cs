@@ -46,10 +46,7 @@ internal static class CadCliApply
             case "hole":
             {
                 var name = Req(op, "name");
-                var body = session.Solid(name);
-                var face = CadCliHost.Face(body, Req(op, "face"), Num(op, "degrees"));
-                var at = face.Center.Move(Num(op, "dx") ?? 0f, Num(op, "dy") ?? 0f);
-                session.Replace(name, face.Hole(ReqNum(op, "diameter"), Num(op, "depth"), at));
+                session.Hole(name, Req(op, "face"), ReqNum(op, "diameter"), Num(op, "depth"), Num(op, "dx") ?? 0f, Num(op, "dy") ?? 0f, Num(op, "degrees"));
                 return name;
             }
             case "extrude":

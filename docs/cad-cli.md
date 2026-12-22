@@ -189,7 +189,7 @@ novolis-cad extrude D:\parts\bracket.cadjson --name plate --face top --sketch po
 novolis-cad hole D:\parts\bracket.cadjson --name pin --face wall --degrees 90 --diameter 0.004 --json
 ```
 
-`hole` without `--depth` cuts through the solid. `extrude --through` or `--cut` subtracts. A missing `--amount` on a join extrude is zero and will fail; pass the height of the boss.
+`hole` without `--depth` cuts through the solid and stores a rebuildable `hole` feature on the named root. Change `radius` or `height` on that feature to rebuild. `extrude --through` or `--cut` subtracts. A missing `--amount` on a join extrude is zero and will fail; pass the height of the boss.
 
 | Sketch | Required |
 | --- | --- |
