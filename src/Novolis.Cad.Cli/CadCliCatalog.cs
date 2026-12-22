@@ -21,8 +21,9 @@ internal static class CadCliCatalog
     {
         var formats = new
         {
-            import = new[] { ".cadjson", ".dxf", ".stl" },
-            export = new[] { ".cadjson", ".stl", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf" },
+            import = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
+            export = new[] { ".cadjson", ".stl", ".obj", ".step", ".dxf", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf" },
+            convert = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
             document = ".cadjson",
             units = "meters",
             up = "+Y",
@@ -32,8 +33,9 @@ internal static class CadCliCatalog
             Console.WriteLine(JsonSerializer.Serialize(formats, CadCliHost.Json));
         else
         {
-            Console.WriteLine("import=.cadjson,.dxf,.stl");
-            Console.WriteLine("export=.cadjson,.stl,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint");
+            Console.WriteLine("import=.cadjson,.dxf,.stl,.obj,.step,.stp");
+            Console.WriteLine("export=.cadjson,.stl,.obj,.step,.dxf,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint");
+            Console.WriteLine("convert=.cadjson,.dxf,.stl,.obj,.step,.stp");
             Console.WriteLine("units=meters up=+Y ground=Xz");
         }
 
@@ -45,7 +47,8 @@ internal static class CadCliCatalog
         new("commands", "List every command. Prefer --json."),
         new("formats", "List import and export formats."),
         new("new", "Create an empty .cadjson document."),
-        new("import", "Import .cadjson, .dxf, or .stl. An existing --out .cadjson receives an STL mesh."),
+        new("import", "Import .cadjson, .dxf, .stl, .obj, .step, or .stp. An existing --out .cadjson receives a mesh."),
+        new("convert", "Convert between cadjson, DXF, STL, OBJ, and STEP."),
         new("describe", "Summarize a document, roots, bounds, and optional faces."),
         new("find", "Find entities by kind and/or name."),
         new("select", "Select entities by layer, space, and tag."),
@@ -68,7 +71,7 @@ internal static class CadCliCatalog
         new("delete", "Remove a root solid."),
         new("apply", "Run a JSON array of modeling operations."),
         new("run", "Run a C# file-based Cad.Query script."),
-        new("export", "Export STL, scene, phys, PNG, SVG, and/or a contact sheet."),
+        new("export", "Export STL, OBJ, STEP, DXF, scene, phys, PNG, SVG, and/or a contact sheet."),
         new("draw", "Write an orthographic technical drawing SVG."),
         new("blueprint", "Export CadBlueprint JSON, HTML, SVG, and PDF sheets."),
     ];

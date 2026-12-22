@@ -6,7 +6,7 @@
 
 # Novolis.Cad.Cli
 
-`novolis-cad` is a conversational CAD host for people and LLMs. It opens an existing `.cadjson`, inspects it, adds or edits named solids, imports `.dxf` and `.stl`, runs a C# script for the first model, and exports previews, meshes, scenes, and technical drawings.
+`novolis-cad` is a conversational CAD host for people and LLMs. It opens an existing `.cadjson`, inspects it, adds or edits named solids, imports `.dxf`, `.stl`, `.obj`, and `.step`, converts among those formats, runs a C# script for the first model, and exports previews, meshes, scenes, and technical drawings.
 
 Full command reference, apply schema, and modeling recipes: [docs/cad-cli.md](../../docs/cad-cli.md).
 
@@ -53,7 +53,7 @@ novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 ```
 
-Import accepts `.cadjson`, `.dxf`, and `.stl`. A DXF floor plan becomes walls, spaces, and openings. An STL becomes one mesh solid. When `--out` already exists as `.cadjson`, an STL import adds the mesh to that document.
+Import accepts `.cadjson`, `.dxf`, `.stl`, `.obj`, `.step`, and `.stp`. A DXF floor plan becomes walls, spaces, and openings. STL, OBJ, and STEP become mesh solids. When `--out` already exists as `.cadjson`, a mesh import adds the mesh to that document. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf`.
 
 ## Model and adjust
 

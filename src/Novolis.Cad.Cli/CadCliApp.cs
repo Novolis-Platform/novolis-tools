@@ -137,16 +137,22 @@ public static class CadCliApp
         string? excludeSpaces = null,
         string? excludeLayers = null,
         string? excludeTags = null,
-        bool requireAllTags = false) => CadCliHost.Guard(() =>
+        bool requireAllTags = false,
+        string? obj = null,
+        string? step = null,
+        string? dxf = null) => CadCliHost.Guard(() =>
     {
         if (string.IsNullOrWhiteSpace(scene)
             && string.IsNullOrWhiteSpace(phys)
             && string.IsNullOrWhiteSpace(stl)
             && string.IsNullOrWhiteSpace(png)
             && string.IsNullOrWhiteSpace(svg)
-            && string.IsNullOrWhiteSpace(snapshot))
+            && string.IsNullOrWhiteSpace(snapshot)
+            && string.IsNullOrWhiteSpace(obj)
+            && string.IsNullOrWhiteSpace(step)
+            && string.IsNullOrWhiteSpace(dxf))
         {
-            Console.Error.WriteLine("export requires --scene, --phys, --stl, --png, --svg, and/or --snapshot.");
+            Console.Error.WriteLine("export requires --scene, --phys, --stl, --obj, --step, --dxf, --png, --svg, and/or --snapshot.");
             return 2;
         }
 
@@ -161,6 +167,12 @@ public static class CadCliApp
             session.ExportPhys(phys);
         if (!string.IsNullOrWhiteSpace(stl))
             session.ExportStl(stl, name, classification);
+        if (!string.IsNullOrWhiteSpace(obj))
+            session.ExportObj(obj, name, classification);
+        if (!string.IsNullOrWhiteSpace(step))
+            session.ExportStep(step, name, classification);
+        if (!string.IsNullOrWhiteSpace(dxf))
+            Novolis.Cad.Dxf.DxfCadExporter.Write(session.Document, dxf, classification);
         if (!string.IsNullOrWhiteSpace(png))
             session.ExportPng(png, view, name, classification);
         if (!string.IsNullOrWhiteSpace(svg))

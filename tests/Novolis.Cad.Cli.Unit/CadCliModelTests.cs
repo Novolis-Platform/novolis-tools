@@ -144,4 +144,29 @@ public sealed class CadCliModelTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Test]
+    public async Task ConvertObjStepAndDxf()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "novolis-cad-cli-convert-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var cad = Path.Combine(dir, "plate.cadjson");
+            var obj = Path.Combine(dir, "plate.obj");
+            var step = Path.Combine(dir, "plate.step");
+            var back = Path.Combine(dir, "from-step.cadjson");
+            await Assert.That(CadCliModel.Add(cad, "box", "plate", 0.04f, 0.02f, 0.01f, null, null, null, null, null, null, null, null, json: false)).IsEqualTo(0);
+            await Assert.That(CadCliConvert.Convert(cad, obj, "plate", json: false)).IsEqualTo(0);
+            await Assert.That(CadCliConvert.Convert(obj, step, "plate", json: false)).IsEqualTo(0);
+            await Assert.That(CadCliImport.Import(step, back, "plate", json: false)).IsEqualTo(0);
+            var session = CadSession.Open(back);
+            await Assert.That(session.RootNames()).Contains("plate");
+            await Assert.That(File.ReadAllText(step)).Contains("FACETED_BREP");
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

@@ -24,16 +24,27 @@ create.Options.Add(jsonOption);
 create.SetAction(parse => CadCliModel.New(parse.GetValue(newOut)!, parse.GetValue(newName), parse.GetValue(jsonOption)));
 root.Subcommands.Add(create);
 
-var importPath = Arg("path", "Source .cadjson, .dxf, or .stl.");
+var importPath = Arg("path", "Source .cadjson, .dxf, .stl, .obj, .step, or .stp.");
 var importOut = ReqOpt("--out", "Output .cadjson path.");
 var importName = Opt("--name", "Document or mesh name.");
-var import = new Command("import", "Import .cadjson, .dxf, or .stl. An existing --out .cadjson receives an STL mesh.");
+var import = new Command("import", "Import .cadjson, .dxf, .stl, .obj, .step, or .stp. An existing --out .cadjson receives a mesh.");
 import.Arguments.Add(importPath);
 import.Options.Add(importOut);
 import.Options.Add(importName);
 import.Options.Add(jsonOption);
 import.SetAction(parse => CadCliImport.Import(parse.GetValue(importPath)!, parse.GetValue(importOut)!, parse.GetValue(importName), parse.GetValue(jsonOption)));
 root.Subcommands.Add(import);
+
+var convertPath = Arg("path", "Source .cadjson, .dxf, .stl, .obj, .step, or .stp.");
+var convertOut = ReqOpt("--out", "Output .cadjson, .stl, .obj, .step, .stp, or .dxf.");
+var convertName = Opt("--name", "Document or mesh name.");
+var convert = new Command("convert", "Convert between cadjson, DXF, STL, OBJ, and STEP through a cadjson document.");
+convert.Arguments.Add(convertPath);
+convert.Options.Add(convertOut);
+convert.Options.Add(convertName);
+convert.Options.Add(jsonOption);
+convert.SetAction(parse => CadCliConvert.Convert(parse.GetValue(convertPath)!, parse.GetValue(convertOut)!, parse.GetValue(convertName), parse.GetValue(jsonOption)));
+root.Subcommands.Add(convert);
 
 AddInspect(root, jsonOption);
 AddModel(root, jsonOption);
@@ -440,10 +451,13 @@ static void AddBoolean(RootCommand root, Option<bool> jsonOption, string verb, s
 static void AddExport(RootCommand root, Option<bool> jsonOption)
 {
     var exportPath = Arg("path", "Path to a .cadjson file.");
-    var export = new Command("export", "Export scene, phys, STL, PNG, SVG, and/or a contact sheet.");
+    var export = new Command("export", "Export scene, phys, STL, OBJ, STEP, DXF, PNG, SVG, and/or a contact sheet.");
     var exportScene = Opt("--scene", "Output .nov3djson path.");
     var exportPhys = Opt("--phys", "Output .cadphys.json path.");
     var exportStl = Opt("--stl", "Output STL path.");
+    var exportObj = Opt("--obj", "Output Wavefront OBJ path.");
+    var exportStep = Opt("--step", "Output tessellated STEP path.");
+    var exportDxf = Opt("--dxf", "Output DXF path.");
     var exportPng = Opt("--png", "Output PNG preview path.");
     var exportSvg = Opt("--svg", "Output SVG preview path.");
     var exportSnapshot = Opt("--snapshot", "Output four-view PNG contact sheet.");
@@ -457,6 +471,9 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     export.Options.Add(exportScene);
     export.Options.Add(exportPhys);
     export.Options.Add(exportStl);
+    export.Options.Add(exportObj);
+    export.Options.Add(exportStep);
+    export.Options.Add(exportDxf);
     export.Options.Add(exportPng);
     export.Options.Add(exportSvg);
     export.Options.Add(exportSnapshot);
@@ -489,7 +506,10 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(exportClass.ExcludeSpaces),
         parse.GetValue(exportClass.ExcludeLayers),
         parse.GetValue(exportClass.ExcludeTags),
-        parse.GetValue(exportClass.AllTags)));
+        parse.GetValue(exportClass.AllTags),
+        parse.GetValue(exportObj),
+        parse.GetValue(exportStep),
+        parse.GetValue(exportDxf)));
     root.Subcommands.Add(export);
 
     var drawPath = Arg("path", "Path to a .cadjson file.");

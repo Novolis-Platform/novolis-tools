@@ -75,14 +75,15 @@ Keep one root name per solid. Later commands select by that name. Operand solids
 | Direction | Formats |
 | --- | --- |
 | Document | `.cadjson` |
-| Import | `.cadjson`, `.json`, `.dxf`, `.stl` |
-| Export | `.stl`, `.nov3djson`, `.cadphys.json`, `.png`, `.svg`, contact-sheet `.png` |
+| Import | `.cadjson`, `.json`, `.dxf`, `.stl`, `.obj`, `.step`, `.stp` |
+| Export | `.stl`, `.obj`, `.step`, `.dxf`, `.nov3djson`, `.cadphys.json`, `.png`, `.svg`, contact-sheet `.png` |
+| Convert | any import format to `.cadjson`, `.stl`, `.obj`, `.step`, `.stp`, or `.dxf` |
 | Drawing | orthographic `.svg` |
 | Blueprint | companion JSON plus HTML / SVG / PDF sheets for wall documents |
 
-`.cadjson` is the working document. Import a foreign file into `.cadjson`, then edit. Export when the next tool needs a mesh, scene, preview, or sheet.
+`.cadjson` is the working document. Import a foreign file into `.cadjson`, then edit. Export when the next tool needs a mesh, scene, preview, or sheet. `convert` loads the source and writes the destination format in one step.
 
-STEP, IGES, and native vendor files are outside this tool. Convert those to STL first, then import the mesh.
+STEP import reads tessellated and faceted solids. STEP export tessellates the document first. IGES and native vendor files stay outside this tool.
 
 ## Create, import, inspect
 
@@ -91,6 +92,10 @@ novolis-cad new --out D:\parts\bracket.cadjson --name bracket --json
 novolis-cad import D:\parts\plan.dxf --out D:\parts\plan.cadjson --json
 novolis-cad import D:\parts\scan.stl --out D:\parts\scan.cadjson --name scan --json
 novolis-cad import D:\parts\scan.stl --out D:\parts\bracket.cadjson --name scan --json
+novolis-cad import D:\parts\scan.obj --out D:\parts\scan.cadjson --name scan --json
+novolis-cad import D:\parts\part.step --out D:\parts\part.cadjson --name part --json
+novolis-cad convert D:\parts\part.step --out D:\parts\part.obj
+novolis-cad convert D:\parts\bracket.cadjson --out D:\parts\bracket.dxf
 novolis-cad describe D:\parts\bracket.cadjson --name plate --json
 novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
@@ -101,7 +106,7 @@ novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening 
 
 `new` writes an empty document. `add` also creates the file when it is missing.
 
-`import` of `.cadjson` copies the document to `--out`. `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl` welds the mesh and stores one mesh solid. When `--out` already exists as `.cadjson`, an STL import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name.
+`import` of `.cadjson` copies the document to `--out`. `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl`, `.obj`, `.step`, or `.stp` stores mesh solids. When `--out` already exists as `.cadjson`, a mesh import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf` from any import format.
 
 `describe` prints the compact summary. Pass `--name` to include that solid's faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid.
 
@@ -304,7 +309,7 @@ Prefer CLI commands for one-off edits. Prefer a script when the same generator m
 ## Export and technical drawings
 
 ```powershell
-novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
+novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --obj D:\parts\bracket.obj --step D:\parts\bracket.step --dxf D:\parts\bracket.dxf --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
 novolis-cad export D:\parts\bracket.cadjson --name plate --stl D:\parts\plate.stl --png D:\parts\plate.png --size 800x600
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
@@ -312,7 +317,7 @@ novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR
 novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
 
-`export` needs at least one of `--stl`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL and previews to one solid. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
+`export` needs at least one of `--stl`, `--obj`, `--step`, `--dxf`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL, OBJ, STEP, and previews to one solid. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
 
 `draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the drawn mesh size. `--name` draws one solid. `--space`, `--layer`, and `--tag` keep only the classified entities.
 
@@ -371,7 +376,8 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `commands` | List every command |
 | `formats` | List import and export formats |
 | `new` | Create an empty `.cadjson` |
-| `import` | Bring in `.cadjson`, `.dxf`, or `.stl` |
+| `import` | Bring in `.cadjson`, `.dxf`, `.stl`, `.obj`, `.step`, or `.stp` |
+| `convert` | Convert between cadjson, DXF, STL, OBJ, and STEP |
 | `describe` | Summarize a document |
 | `find` | Find entities by kind and/or name |
 | `select` | Include/exclude by layer, space, and tag |
@@ -388,7 +394,7 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `rename` / `color` / `delete` | Housekeeping |
 | `apply` | Run a JSON array of modeling operations |
 | `run` | Run a C# file-based Cad.Query script |
-| `export` | STL, scene, phys, PNG, SVG, contact sheet |
+| `export` | STL, OBJ, STEP, DXF, scene, phys, PNG, SVG, contact sheet |
 | `draw` | Orthographic technical drawing SVG |
 | `blueprint` | Wall / space / opening sheets |
 
@@ -400,7 +406,8 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 - After save, CLI faces are bounds faces. Stored extrude names such as `end` are for in-memory scripts before the first save.
 - `draw` is an orthographic feature-edge sheet with overall size. It is not a hidden-line, section, or GD&T engine.
 - `blueprint` expects walls, spaces, and openings.
-- There is no STEP import and no DXF export.
+- STEP import reads tessellated and faceted solids. Analytic NURBS B-rep without loops or tessellation is rejected.
+- DXF export maps CAD +Y up to DXF +Z up.
 - A face sample that misses the mesh throws. Offset with `--dx` / `--dy`, or pick another face.
 
 ## Related
