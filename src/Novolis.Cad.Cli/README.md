@@ -47,7 +47,31 @@ static CadModel Build() =>
         .Model;
 ```
 
-Restore `Novolis.*` from GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`). Preview cameras default to 45° orbit and 45° elevation, aimed at the workspace origin.
+A named-face script returns a `Body`:
+
+```csharp
+#:property TargetFramework=net11.0
+#:property PublishAot=false
+#:property PackAsTool=false
+#:property ImplicitUsings=enable
+#:property Nullable=enable
+#:property ManagePackageVersionsCentrally=false
+#:package Novolis.Cad.Query@2027.0.*
+using Novolis.Cad.Query;
+using Novolis.Cad.Query.Bodies;
+
+return CadScript.Run(args, Build);
+
+static Body Build()
+{
+    var plate = Body.Box(0.100f, 0.060f, 0.010f, "plate");
+    plate += plate.Top.Extrude(Sketch.Rect(0.030f, 0.030f), amount: 0.020f);
+    plate -= plate.Top.Extrude(Sketch.Circle(0.012f), through: true);
+    return plate;
+}
+```
+
+Restore `Novolis.*` from GitHub Packages (`https://nuget.pkg.github.com/Novolis-Platform/index.json`). Preview cameras default to 45° orbit and 45° elevation, aimed at the workspace origin. `CadScript.Run` accepts `--snapshot` for both builders.
 
 ## Related
 
