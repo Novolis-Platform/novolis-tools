@@ -48,6 +48,7 @@ internal static class CadCliCatalog
         new("import", "Import .cadjson, .dxf, or .stl. An existing --out .cadjson receives an STL mesh."),
         new("describe", "Summarize a document, roots, bounds, and optional faces."),
         new("find", "Find entities by kind and/or name."),
+        new("select", "Select entities by layer, space, and tag."),
         new("bounds", "Measure the document or one named solid."),
         new("faces", "List named faces on a solid."),
         new("tree", "List root solids an edit command can select."),

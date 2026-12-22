@@ -44,6 +44,78 @@ public sealed class CadCliModelTests
     }
 
     [Test]
+    public async Task Select_FiltersBySpaceLayerAndTag()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "novolis-cad-cli-select-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var cad = Path.Combine(dir, "unit.cadjson");
+            await File.WriteAllTextAsync(cad, """
+                {
+                  "format": "novolis.cad",
+                  "schemaVersion": 1,
+                  "name": "CLI select",
+                  "unitScaleMeters": 1,
+                  "linearUnit": "meter",
+                  "angleUnit": "radian",
+                  "coordinateSystem": { "handedness": "right", "upAxis": "y", "forwardAxis": "z" },
+                  "layers": [
+                    { "id": "11111111-1111-4111-8111-000000000001", "name": "L1" },
+                    { "id": "11111111-1111-4111-8111-000000000002", "name": "L2" }
+                  ],
+                  "entities": [
+                    {
+                      "id": "22222222-2222-4222-8222-000000000001",
+                      "kind": "space",
+                      "name": "UNIT-A",
+                      "layerId": "11111111-1111-4111-8111-000000000001",
+                      "height": 2.6,
+                      "points": [[0, 0, 0], [4, 0, 0], [4, 0, 3], [0, 0, 3]]
+                    },
+                    {
+                      "id": "33333333-3333-4333-8333-000000000001",
+                      "kind": "opening",
+                      "name": "UNIT-A-DOOR",
+                      "layerId": "11111111-1111-4111-8111-000000000001",
+                      "openingType": "door",
+                      "height": 2.1,
+                      "spaceIds": ["22222222-2222-4222-8222-000000000001"],
+                      "tags": ["opening", "door", "open"],
+                      "footprint": [[4, 0, 1], [4, 0, 2], [4.1, 0, 2], [4.1, 0, 1]]
+                    },
+                    {
+                      "id": "33333333-3333-4333-8333-000000000002",
+                      "kind": "opening",
+                      "name": "OTHER-DOOR",
+                      "layerId": "11111111-1111-4111-8111-000000000002",
+                      "openingType": "door",
+                      "height": 2.1,
+                      "tags": ["opening", "door", "closed"],
+                      "footprint": [[0, 3, 1], [0, 3, 2], [0.1, 3, 2], [0.1, 3, 1]]
+                    }
+                  ]
+                }
+                """);
+
+            await Assert.That(CadCliApp.Select(cad, "UNIT-A", "L1", "door", null, null, null, false, json: true)).IsEqualTo(0);
+            var selected = CadQuery.Select(
+                CadQuery.Load(cad),
+                new Novolis.Cad.Primitives.CadClassificationFilter
+                {
+                    IncludeSpaceNames = ["UNIT-A"],
+                    IncludeLayerNames = ["L1"],
+                    IncludeTags = ["door"],
+                });
+            await Assert.That(selected.Select(entity => entity.Name!).ToArray()).IsEquivalentTo(["UNIT-A-DOOR"]);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Test]
     public async Task ImportStlAndExportSnapshot()
     {
         var dir = Path.Combine(Path.GetTempPath(), "novolis-cad-cli-import-" + Guid.NewGuid().ToString("N"));

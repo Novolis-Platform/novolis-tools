@@ -21,7 +21,38 @@ public static class CadCliApp
         return 0;
     });
 
+    public static int Select(
+        string path,
+        string? spaces,
+        string? layers,
+        string? tags,
+        string? excludeSpaces,
+        string? excludeLayers,
+        string? excludeTags,
+        bool requireAllTags,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var filter = CadCliHost.Classification(
+            spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags);
+        var hits = CadQuery.Select(session.Document, filter);
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(
+                hits.Select(hit => new { id = hit.Id, kind = hit.Kind, hit.Name, tags = hit.Tags, spaceIds = hit.SpaceIds }),
+                CadCliHost.Json));
+        }
+        else
+        {
+            foreach (var hit in hits)
+                Console.WriteLine($"{hit.Kind}\t{hit.Name}");
+        }
+
+        return 0;
+    });
+
     public static int Find(string path, string? kind, string? name, bool json) => CadCliHost.Guard(() =>
+
     {
         var session = CadSession.Open(path);
         var hits = CadQuery.Find(session.Document, CadCliHost.ParseKind(kind), name);
@@ -99,7 +130,14 @@ public static class CadCliApp
         string? aim,
         float? distance,
         string? size,
-        bool json) => CadCliHost.Guard(() =>
+        bool json,
+        string? spaces = null,
+        string? layers = null,
+        string? tags = null,
+        string? excludeSpaces = null,
+        string? excludeLayers = null,
+        string? excludeTags = null,
+        bool requireAllTags = false) => CadCliHost.Guard(() =>
     {
         if (string.IsNullOrWhiteSpace(scene)
             && string.IsNullOrWhiteSpace(phys)
@@ -113,19 +151,22 @@ public static class CadCliApp
         }
 
         var session = CadSession.Open(path);
+        var filter = CadCliHost.Classification(
+            spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags);
+        var classification = filter.IsEmpty ? null : filter;
         var view = CadCliHost.Camera(orbit, elevation, aim, distance, size);
         if (!string.IsNullOrWhiteSpace(scene))
-            session.ExportScene(scene);
+            session.ExportScene(scene, classification);
         if (!string.IsNullOrWhiteSpace(phys))
             session.ExportPhys(phys);
         if (!string.IsNullOrWhiteSpace(stl))
-            session.ExportStl(stl, name);
+            session.ExportStl(stl, name, classification);
         if (!string.IsNullOrWhiteSpace(png))
-            session.ExportPng(png, view, name);
+            session.ExportPng(png, view, name, classification);
         if (!string.IsNullOrWhiteSpace(svg))
-            session.ExportSvg(svg, view, name);
+            session.ExportSvg(svg, view, name, classification);
         if (!string.IsNullOrWhiteSpace(snapshot))
-            session.Snapshot(snapshot, name);
+            session.Snapshot(snapshot, name, classification);
         CadCliHost.WriteReport(session, Path.GetFullPath(path), name, json);
         return 0;
     });

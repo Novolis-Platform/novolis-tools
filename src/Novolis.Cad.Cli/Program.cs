@@ -64,6 +64,36 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
     find.SetAction(parse => CadCliApp.Find(parse.GetValue(findPath)!, parse.GetValue(findKind), parse.GetValue(findName), parse.GetValue(jsonOption)));
     root.Subcommands.Add(find);
 
+    var selectPath = Arg("path", "Path to a .cadjson file.");
+    var selectSpaces = Opt("--space", "Comma-separated space names to include.");
+    var selectLayers = Opt("--layer", "Comma-separated layer names to include.");
+    var selectTags = Opt("--tag", "Comma-separated tags to include.");
+    var selectExcludeSpaces = Opt("--exclude-space", "Comma-separated space names to exclude.");
+    var selectExcludeLayers = Opt("--exclude-layer", "Comma-separated layer names to exclude.");
+    var selectExcludeTags = Opt("--exclude-tag", "Comma-separated tags to exclude.");
+    var selectAllTags = new Option<bool>("--all-tags") { Description = "Require every included tag." };
+    var select = new Command("select", "Select entities by layer, space, and tag.");
+    select.Arguments.Add(selectPath);
+    select.Options.Add(selectSpaces);
+    select.Options.Add(selectLayers);
+    select.Options.Add(selectTags);
+    select.Options.Add(selectExcludeSpaces);
+    select.Options.Add(selectExcludeLayers);
+    select.Options.Add(selectExcludeTags);
+    select.Options.Add(selectAllTags);
+    select.Options.Add(jsonOption);
+    select.SetAction(parse => CadCliApp.Select(
+        parse.GetValue(selectPath)!,
+        parse.GetValue(selectSpaces),
+        parse.GetValue(selectLayers),
+        parse.GetValue(selectTags),
+        parse.GetValue(selectExcludeSpaces),
+        parse.GetValue(selectExcludeLayers),
+        parse.GetValue(selectExcludeTags),
+        parse.GetValue(selectAllTags),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(select);
+
     var boundsPath = Arg("path", "Path to a .cadjson file.");
     var boundsName = Opt("--name", "Optional solid name.");
     var bounds = new Command("bounds", "Measure the document or one named solid.");
@@ -436,6 +466,7 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     export.Options.Add(exportAim);
     export.Options.Add(exportDistance);
     export.Options.Add(exportSize);
+    var exportClass = AddClassificationOptions(export);
     export.Options.Add(jsonOption);
     export.SetAction(parse => CadCliApp.Export(
         parse.GetValue(exportPath)!,
@@ -451,7 +482,14 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(exportAim),
         parse.GetValue(exportDistance),
         parse.GetValue(exportSize),
-        parse.GetValue(jsonOption)));
+        parse.GetValue(jsonOption),
+        parse.GetValue(exportClass.Spaces),
+        parse.GetValue(exportClass.Layers),
+        parse.GetValue(exportClass.Tags),
+        parse.GetValue(exportClass.ExcludeSpaces),
+        parse.GetValue(exportClass.ExcludeLayers),
+        parse.GetValue(exportClass.ExcludeTags),
+        parse.GetValue(exportClass.AllTags)));
     root.Subcommands.Add(export);
 
     var drawPath = Arg("path", "Path to a .cadjson file.");
@@ -465,6 +503,7 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     draw.Options.Add(drawViews);
     draw.Options.Add(drawTitle);
     draw.Options.Add(drawName);
+    var drawClass = AddClassificationOptions(draw);
     draw.Options.Add(jsonOption);
     draw.SetAction(parse => CadCliDraw.Draw(
         parse.GetValue(drawPath)!,
@@ -472,7 +511,15 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(drawViews),
         parse.GetValue(drawTitle),
         parse.GetValue(drawName),
-        parse.GetValue(jsonOption)));
+        parse.GetValue(jsonOption),
+        CadCliHost.Classification(
+            parse.GetValue(drawClass.Spaces),
+            parse.GetValue(drawClass.Layers),
+            parse.GetValue(drawClass.Tags),
+            parse.GetValue(drawClass.ExcludeSpaces),
+            parse.GetValue(drawClass.ExcludeLayers),
+            parse.GetValue(drawClass.ExcludeTags),
+            parse.GetValue(drawClass.AllTags))));
     root.Subcommands.Add(draw);
 
     var bpPath = Arg("path", "Path to a .cadjson file.");
@@ -482,12 +529,21 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     blueprint.Arguments.Add(bpPath);
     blueprint.Options.Add(bpOut);
     blueprint.Options.Add(bpContext);
+    var blueprintClass = AddClassificationOptions(blueprint);
     blueprint.Options.Add(jsonOption);
     blueprint.SetAction(parse => CadCliBlueprint.Export(
         parse.GetValue(bpPath)!,
         parse.GetValue(bpOut)!,
         parse.GetValue(bpContext),
-        parse.GetValue(jsonOption)));
+        parse.GetValue(jsonOption),
+        CadCliHost.Classification(
+            parse.GetValue(blueprintClass.Spaces),
+            parse.GetValue(blueprintClass.Layers),
+            parse.GetValue(blueprintClass.Tags),
+            parse.GetValue(blueprintClass.ExcludeSpaces),
+            parse.GetValue(blueprintClass.ExcludeLayers),
+            parse.GetValue(blueprintClass.ExcludeTags),
+            parse.GetValue(blueprintClass.AllTags))));
     root.Subcommands.Add(blueprint);
 }
 
@@ -522,6 +578,25 @@ static void AddRun(RootCommand root)
     root.Subcommands.Add(run);
 }
 
+static ClassificationOptions AddClassificationOptions(Command command)
+{
+    var spaces = Opt("--space", "Comma-separated space names to include.");
+    var layers = Opt("--layer", "Comma-separated layer names to include.");
+    var tags = Opt("--tag", "Comma-separated tags to include.");
+    var excludeSpaces = Opt("--exclude-space", "Comma-separated space names to exclude.");
+    var excludeLayers = Opt("--exclude-layer", "Comma-separated layer names to exclude.");
+    var excludeTags = Opt("--exclude-tag", "Comma-separated tags to exclude.");
+    var allTags = new Option<bool>("--all-tags") { Description = "Require every included tag." };
+    command.Options.Add(spaces);
+    command.Options.Add(layers);
+    command.Options.Add(tags);
+    command.Options.Add(excludeSpaces);
+    command.Options.Add(excludeLayers);
+    command.Options.Add(excludeTags);
+    command.Options.Add(allTags);
+    return new ClassificationOptions(spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, allTags);
+}
+
 static Command Cmd(string name, string description, Option<bool> jsonOption, Func<ParseResult, int> action)
 {
     var command = new Command(name, description);
@@ -539,3 +614,12 @@ static Option<string> ReqOpt(string name, string description) => new(name) { Des
 static Option<float?> Num(string name) => new(name);
 
 static Option<float?> ReqNum(string name) => new(name) { Required = true };
+
+internal sealed record ClassificationOptions(
+    Option<string?> Spaces,
+    Option<string?> Layers,
+    Option<string?> Tags,
+    Option<string?> ExcludeSpaces,
+    Option<string?> ExcludeLayers,
+    Option<string?> ExcludeTags,
+    Option<bool> AllTags);

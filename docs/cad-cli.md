@@ -96,6 +96,7 @@ novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
+novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
 ```
 
 `new` writes an empty document. `add` also creates the file when it is missing.
@@ -307,13 +308,15 @@ novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --scene D
 novolis-cad export D:\parts\bracket.cadjson --name plate --stl D:\parts\plate.stl --png D:\parts\plate.png --size 800x600
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
+novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR --layer L0 --views top,front
+novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
 
 `export` needs at least one of `--stl`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL and previews to one solid. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
 
-`draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the document size. `--name` draws one solid.
+`draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the drawn mesh size. `--name` draws one solid. `--space`, `--layer`, and `--tag` keep only the classified entities.
 
-`blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. A solid plate can still write diagnostics; the command then exits `2` when the exporter reports failure.
+`blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters keep only the classified walls, spaces, and openings. A solid plate can still write diagnostics; the command then exits `2` when the exporter reports failure.
 
 ## How to model a new part
 
@@ -371,6 +374,7 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `import` | Bring in `.cadjson`, `.dxf`, or `.stl` |
 | `describe` | Summarize a document |
 | `find` | Find entities by kind and/or name |
+| `select` | Include/exclude by layer, space, and tag |
 | `bounds` | Measure the document or one solid |
 | `faces` | List named faces on a solid |
 | `tree` | List root solids |

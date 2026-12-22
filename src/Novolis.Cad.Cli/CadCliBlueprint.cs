@@ -5,10 +5,23 @@ namespace Novolis.Cad.Cli;
 
 internal static class CadCliBlueprint
 {
-    public static int Export(string file, string outputDir, string? context, bool json) => CadCliHost.Guard(() =>
+    public static int Export(
+        string file,
+        string outputDir,
+        string? context,
+        bool json,
+        Novolis.Cad.Primitives.CadClassificationFilter? classification = null) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);
-        var result = CadBlueprintExporter.Export(session.Document, new CadBlueprintExportOptions
+        var document = session.Document;
+        if (classification is { IsEmpty: false })
+        {
+            document = CadQuery.Load(file);
+            var keep = Novolis.Cad.Primitives.CadClassificationQuery.SelectIds(document, classification);
+            document.Entities.RemoveAll(entity => !keep.Contains(entity.Id));
+        }
+
+        var result = CadBlueprintExporter.Export(document, new CadBlueprintExportOptions
         {
             OutputDirectory = Path.GetFullPath(outputDir),
             FileStem = Path.GetFileNameWithoutExtension(file),

@@ -7,19 +7,26 @@ namespace Novolis.Cad.Cli;
 
 internal static class CadCliDraw
 {
-    public static int Draw(string file, string output, string? views, string? title, string? name, bool json) =>
+    public static int Draw(
+        string file,
+        string output,
+        string? views,
+        string? title,
+        string? name,
+        bool json,
+        Novolis.Cad.Primitives.CadClassificationFilter? classification = null) =>
         CadCliHost.Guard(() =>
         {
             var session = CadSession.Open(file);
             var mesh = Weld(name is null
-                ? CadStlWriter.Collect(session.Document)
+                ? CadStlWriter.Collect(session.Document, classification: classification)
                 : CadStlWriter.Collect(session.Document, session.RequireRoot(name).Id));
             if (mesh.TriangleCount == 0)
                 throw new InvalidOperationException("Document has no drawable mesh.");
 
             var wanted = (views ?? "front,right,top")
                 .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-            var sheet = Compose(session, mesh, wanted, title ?? session.Document.Name);
+            var sheet = Compose(mesh, wanted, title ?? session.Document.Name);
             var path = Path.GetFullPath(output);
             var dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir))
@@ -32,9 +39,17 @@ internal static class CadCliDraw
             return 0;
         });
 
-    private static string Compose(CadSession session, Novolis.Math.Geometry.EditableMesh mesh, string[] views, string title)
+    private static string Compose(Novolis.Math.Geometry.EditableMesh mesh, string[] views, string title)
     {
-        CadQuery.TryBounds(session.Document, out var bounds);
+        var meshMin = mesh.Vertices[0];
+        var meshMax = mesh.Vertices[0];
+        foreach (var vertex in mesh.Vertices)
+        {
+            meshMin = Vector3.Min(meshMin, vertex);
+            meshMax = Vector3.Max(meshMax, vertex);
+        }
+
+        var bounds = new CadQueryBounds(meshMin, meshMax);
         const float pageW = 420f;
         const float pageH = 297f;
         const float margin = 12f;

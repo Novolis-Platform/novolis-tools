@@ -38,6 +38,29 @@ internal static class CadCliHost
         return session;
     }
 
+    public static List<string> SplitList(string? text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+
+    public static Novolis.Cad.Primitives.CadClassificationFilter Classification(
+        string? spaces,
+        string? layers,
+        string? tags,
+        string? excludeSpaces,
+        string? excludeLayers,
+        string? excludeTags,
+        bool requireAllTags) => new()
+    {
+        IncludeSpaceNames = SplitList(spaces),
+        IncludeLayerNames = SplitList(layers),
+        IncludeTags = SplitList(tags),
+        ExcludeSpaceNames = SplitList(excludeSpaces),
+        ExcludeLayerNames = SplitList(excludeLayers),
+        ExcludeTags = SplitList(excludeTags),
+        RequireAllIncludeTags = requireAllTags,
+    };
+
     public static string OutputPath(string input, string? output) =>
         Path.GetFullPath(string.IsNullOrWhiteSpace(output) ? input : output);
 
