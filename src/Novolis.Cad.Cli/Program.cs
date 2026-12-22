@@ -114,6 +114,29 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
     bounds.SetAction(parse => CadCliApp.Bounds(parse.GetValue(boundsPath)!, parse.GetValue(boundsName), parse.GetValue(jsonOption)));
     root.Subcommands.Add(bounds);
 
+    var measurePath = Arg("path", "Path to a .cadjson file.");
+    var measureName = Opt("--name", "Optional solid name.");
+    var measureFluid = Opt("--fluid", "freshwater, seawater, or density in kg/m³. Default freshwater.");
+    var measure = new Command("measure", "Report volume, area, mass, weight, centroid, and buoyancy.");
+    measure.Arguments.Add(measurePath);
+    measure.Options.Add(measureName);
+    measure.Options.Add(measureFluid);
+    var measureClass = AddClassificationOptions(measure);
+    measure.Options.Add(jsonOption);
+    measure.SetAction(parse => CadCliApp.Measure(
+        parse.GetValue(measurePath)!,
+        parse.GetValue(measureName),
+        parse.GetValue(measureFluid),
+        parse.GetValue(jsonOption),
+        parse.GetValue(measureClass.Spaces),
+        parse.GetValue(measureClass.Layers),
+        parse.GetValue(measureClass.Tags),
+        parse.GetValue(measureClass.ExcludeSpaces),
+        parse.GetValue(measureClass.ExcludeLayers),
+        parse.GetValue(measureClass.ExcludeTags),
+        parse.GetValue(measureClass.AllTags)));
+    root.Subcommands.Add(measure);
+
     var facesPath = Arg("path", "Path to a .cadjson file.");
     var facesName = ReqOpt("--name", "Solid name.");
     var faces = new Command("faces", "List named faces on a solid.");
@@ -403,6 +426,19 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     col.SetAction(parse => CadCliModel.Color(parse.GetValue(colFile)!, parse.GetValue(colName)!, parse.GetValue(colRgb)!, parse.GetValue(colOut), parse.GetValue(jsonOption)));
     root.Subcommands.Add(col);
 
+    var matFile = Arg("file", "Path to a .cadjson file.");
+    var mat = new Command("material", "Set a root solid material name used for density.");
+    var matName = ReqOpt("--name", "Root solid name.");
+    var matValue = ReqOpt("--value", "Material name such as steel, aluminum, or oak.");
+    var matOut = Opt("--out", "Optional output path.");
+    mat.Arguments.Add(matFile);
+    mat.Options.Add(matName);
+    mat.Options.Add(matValue);
+    mat.Options.Add(matOut);
+    mat.Options.Add(jsonOption);
+    mat.SetAction(parse => CadCliModel.Material(parse.GetValue(matFile)!, parse.GetValue(matName)!, parse.GetValue(matValue)!, parse.GetValue(matOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(mat);
+
     var delFile = Arg("file", "Path to a .cadjson file.");
     var del = new Command("delete", "Remove a root solid.");
     var delName = ReqOpt("--name", "Root solid name.");
@@ -451,13 +487,14 @@ static void AddBoolean(RootCommand root, Option<bool> jsonOption, string verb, s
 static void AddExport(RootCommand root, Option<bool> jsonOption)
 {
     var exportPath = Arg("path", "Path to a .cadjson file.");
-    var export = new Command("export", "Export scene, phys, STL, OBJ, STEP, DXF, PNG, SVG, and/or a contact sheet.");
+    var export = new Command("export", "Export scene, phys, STL, OBJ, STEP, DXF, BOM, PNG, SVG, and/or a contact sheet.");
     var exportScene = Opt("--scene", "Output .nov3djson path.");
     var exportPhys = Opt("--phys", "Output .cadphys.json path.");
     var exportStl = Opt("--stl", "Output STL path.");
     var exportObj = Opt("--obj", "Output Wavefront OBJ path.");
     var exportStep = Opt("--step", "Output tessellated STEP path.");
     var exportDxf = Opt("--dxf", "Output DXF path.");
+    var exportBom = Opt("--bom", "Output BOM .json or .csv path.");
     var exportPng = Opt("--png", "Output PNG preview path.");
     var exportSvg = Opt("--svg", "Output SVG preview path.");
     var exportSnapshot = Opt("--snapshot", "Output four-view PNG contact sheet.");
@@ -474,6 +511,7 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     export.Options.Add(exportObj);
     export.Options.Add(exportStep);
     export.Options.Add(exportDxf);
+    export.Options.Add(exportBom);
     export.Options.Add(exportPng);
     export.Options.Add(exportSvg);
     export.Options.Add(exportSnapshot);
@@ -509,7 +547,8 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(exportClass.AllTags),
         parse.GetValue(exportObj),
         parse.GetValue(exportStep),
-        parse.GetValue(exportDxf)));
+        parse.GetValue(exportDxf),
+        parse.GetValue(exportBom)));
     root.Subcommands.Add(export);
 
     var drawPath = Arg("path", "Path to a .cadjson file.");

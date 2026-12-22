@@ -76,7 +76,7 @@ Keep one root name per solid. Later commands select by that name. Operand solids
 | --- | --- |
 | Document | `.cadjson` |
 | Import | `.cadjson`, `.json`, `.dxf`, `.stl`, `.obj`, `.step`, `.stp` |
-| Export | `.stl`, `.obj`, `.step`, `.dxf`, `.nov3djson`, `.cadphys.json`, `.png`, `.svg`, contact-sheet `.png` |
+| Export | `.stl`, `.obj`, `.step`, `.dxf`, BOM `.json` / `.csv`, `.nov3djson`, `.cadphys.json`, `.png`, `.svg`, contact-sheet `.png` |
 | Convert | any import format to `.cadjson`, `.stl`, `.obj`, `.step`, `.stp`, or `.dxf` |
 | Drawing | orthographic `.svg` |
 | Blueprint | companion JSON plus HTML / SVG / PDF sheets for wall documents |
@@ -100,6 +100,7 @@ novolis-cad describe D:\parts\bracket.cadjson --name plate --json
 novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
+novolis-cad measure D:\parts\bracket.cadjson --name plate --fluid freshwater --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
 ```
@@ -209,6 +210,7 @@ novolis-cad rotate D:\parts\bracket.cadjson --name plate --axis y --degrees 90 -
 novolis-cad mirror D:\parts\bracket.cadjson --name plate --plane yz --json
 novolis-cad rename D:\parts\bracket.cadjson --name plate --to base --json
 novolis-cad color D:\parts\bracket.cadjson --name base --rgb 0.62,0.64,0.66 --json
+novolis-cad material D:\parts\bracket.cadjson --name base --value steel --json
 novolis-cad delete D:\parts\bracket.cadjson --name pin --json
 ```
 
@@ -309,7 +311,7 @@ Prefer CLI commands for one-off edits. Prefer a script when the same generator m
 ## Export and technical drawings
 
 ```powershell
-novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --obj D:\parts\bracket.obj --step D:\parts\bracket.step --dxf D:\parts\bracket.dxf --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
+novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --obj D:\parts\bracket.obj --step D:\parts\bracket.step --dxf D:\parts\bracket.dxf --bom D:\parts\bracket-bom.csv --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
 novolis-cad export D:\parts\bracket.cadjson --name plate --stl D:\parts\plate.stl --png D:\parts\plate.png --size 800x600
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
@@ -317,7 +319,7 @@ novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR
 novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
 
-`export` needs at least one of `--stl`, `--obj`, `--step`, `--dxf`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL, OBJ, STEP, and previews to one solid. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
+`export` needs at least one of `--stl`, `--obj`, `--step`, `--dxf`, `--bom`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL, OBJ, STEP, and previews to one solid. `--bom` writes JSON or CSV from the path extension. `measure` reports volume, area, mass, weight, centroid, and buoyancy. `--fluid` is `freshwater`, `seawater`, or a density in kg/m³. Set density with `material --value steel` or `properties.density`. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
 
 `draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the drawn mesh size. `--name` draws one solid. `--space`, `--layer`, and `--tag` keep only the classified entities.
 

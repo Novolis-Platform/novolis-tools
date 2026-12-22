@@ -38,6 +38,22 @@ internal static class CadCliHost
         return session;
     }
 
+    public static float FluidDensity(string? fluid)
+    {
+        if (string.IsNullOrWhiteSpace(fluid))
+            return Novolis.Cad.Primitives.CadMaterials.FreshWaterDensity;
+        var text = fluid.Trim();
+        if (text.Equals("freshwater", StringComparison.OrdinalIgnoreCase)
+            || text.Equals("water", StringComparison.OrdinalIgnoreCase))
+            return Novolis.Cad.Primitives.CadMaterials.FreshWaterDensity;
+        if (text.Equals("seawater", StringComparison.OrdinalIgnoreCase)
+            || text.Equals("sea", StringComparison.OrdinalIgnoreCase))
+            return Novolis.Cad.Primitives.CadMaterials.SeaWaterDensity;
+        if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var density) && density > 0f)
+            return density;
+        throw new ArgumentException("Fluid must be freshwater, seawater, or a positive density in kg/m³.");
+    }
+
     public static List<string> SplitList(string? text) =>
         string.IsNullOrWhiteSpace(text)
             ? []

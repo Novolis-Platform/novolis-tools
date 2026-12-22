@@ -175,6 +175,14 @@ internal static class CadCliModel
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 
+    public static int Material(string file, string name, string material, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Material(name, material);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
     public static int Delete(string file, string name, string? output, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);

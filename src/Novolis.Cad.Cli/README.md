@@ -50,6 +50,7 @@ novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
+novolis-cad measure D:\parts\bracket.cadjson --name plate --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 ```
 
@@ -142,7 +143,7 @@ novolis-cad run D:\parts\plate.cs --out D:\parts\plate.cadjson --stl D:\parts\pl
 ## Export and technical drawings
 
 ```powershell
-novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
+novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --bom D:\parts\bracket-bom.csv --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
 novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR --layer L0 --views top,front

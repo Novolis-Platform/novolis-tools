@@ -67,6 +67,46 @@ public static class CadCliApp
         return 0;
     });
 
+    public static int Measure(
+        string path,
+        string? name,
+        string? fluid,
+        bool json,
+        string? spaces = null,
+        string? layers = null,
+        string? tags = null,
+        string? excludeSpaces = null,
+        string? excludeLayers = null,
+        string? excludeTags = null,
+        bool requireAllTags = false) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var filter = CadCliHost.Classification(
+            spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags);
+        var classification = filter.IsEmpty ? null : filter;
+        var report = session.Measure(name, classification, CadCliHost.FluidDensity(fluid));
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(report, CadCliHost.Json));
+        }
+        else
+        {
+            Console.WriteLine($"name={report.Name}");
+            Console.WriteLine($"material={report.Material}");
+            Console.WriteLine($"densityKgPerM3={report.DensityKgPerM3:G9}");
+            Console.WriteLine($"volumeM3={report.VolumeM3:G9}");
+            Console.WriteLine($"areaM2={report.AreaM2:G9}");
+            Console.WriteLine($"massKg={report.MassKg:G9}");
+            Console.WriteLine($"weightN={report.WeightN:G9}");
+            Console.WriteLine($"buoyancyN={report.BuoyancyN:G9}");
+            Console.WriteLine($"netBuoyancyN={report.NetBuoyancyN:G9}");
+            Console.WriteLine($"centroid={report.Centroid[0]:G9},{report.Centroid[1]:G9},{report.Centroid[2]:G9}");
+            Console.WriteLine($"fluidDensityKgPerM3={report.FluidDensityKgPerM3:G9}");
+        }
+
+        return 0;
+    });
+
     public static int Bounds(string path, string? name, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);
@@ -140,7 +180,8 @@ public static class CadCliApp
         bool requireAllTags = false,
         string? obj = null,
         string? step = null,
-        string? dxf = null) => CadCliHost.Guard(() =>
+        string? dxf = null,
+        string? bom = null) => CadCliHost.Guard(() =>
     {
         if (string.IsNullOrWhiteSpace(scene)
             && string.IsNullOrWhiteSpace(phys)
@@ -150,9 +191,10 @@ public static class CadCliApp
             && string.IsNullOrWhiteSpace(snapshot)
             && string.IsNullOrWhiteSpace(obj)
             && string.IsNullOrWhiteSpace(step)
-            && string.IsNullOrWhiteSpace(dxf))
+            && string.IsNullOrWhiteSpace(dxf)
+            && string.IsNullOrWhiteSpace(bom))
         {
-            Console.Error.WriteLine("export requires --scene, --phys, --stl, --obj, --step, --dxf, --png, --svg, and/or --snapshot.");
+            Console.Error.WriteLine("export requires --scene, --phys, --stl, --obj, --step, --dxf, --bom, --png, --svg, and/or --snapshot.");
             return 2;
         }
 
@@ -173,6 +215,8 @@ public static class CadCliApp
             session.ExportStep(step, name, classification);
         if (!string.IsNullOrWhiteSpace(dxf))
             Novolis.Cad.Dxf.DxfCadExporter.Write(session.Document, dxf, classification);
+        if (!string.IsNullOrWhiteSpace(bom))
+            session.ExportBom(bom, classification);
         if (!string.IsNullOrWhiteSpace(png))
             session.ExportPng(png, view, name, classification);
         if (!string.IsNullOrWhiteSpace(svg))

@@ -22,7 +22,7 @@ internal static class CadCliCatalog
         var formats = new
         {
             import = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
-            export = new[] { ".cadjson", ".stl", ".obj", ".step", ".dxf", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf" },
+            export = new[] { ".cadjson", ".stl", ".obj", ".step", ".dxf", ".bom.json", ".bom.csv", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf" },
             convert = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
             document = ".cadjson",
             units = "meters",
@@ -34,7 +34,7 @@ internal static class CadCliCatalog
         else
         {
             Console.WriteLine("import=.cadjson,.dxf,.stl,.obj,.step,.stp");
-            Console.WriteLine("export=.cadjson,.stl,.obj,.step,.dxf,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint");
+            Console.WriteLine("export=.cadjson,.stl,.obj,.step,.dxf,.bom.json,.bom.csv,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint");
             Console.WriteLine("convert=.cadjson,.dxf,.stl,.obj,.step,.stp");
             Console.WriteLine("units=meters up=+Y ground=Xz");
         }
@@ -53,6 +53,7 @@ internal static class CadCliCatalog
         new("find", "Find entities by kind and/or name."),
         new("select", "Select entities by layer, space, and tag."),
         new("bounds", "Measure the document or one named solid."),
+        new("measure", "Report volume, area, mass, weight, centroid, and buoyancy."),
         new("faces", "List named faces on a solid."),
         new("tree", "List root solids an edit command can select."),
         new("add", "Add a primitive: box, cylinder, sphere, cone, wedge, tube, pyramid."),
@@ -68,10 +69,11 @@ internal static class CadCliCatalog
         new("mirror", "Mirror a named solid across yz, xz, or yx."),
         new("rename", "Rename a root solid."),
         new("color", "Set a root solid RGB color in 0-1."),
+        new("material", "Set a root solid material name used for density."),
         new("delete", "Remove a root solid."),
         new("apply", "Run a JSON array of modeling operations."),
         new("run", "Run a C# file-based Cad.Query script."),
-        new("export", "Export STL, OBJ, STEP, DXF, scene, phys, PNG, SVG, and/or a contact sheet."),
+        new("export", "Export STL, OBJ, STEP, DXF, BOM, scene, phys, PNG, SVG, and/or a contact sheet."),
         new("draw", "Write an orthographic technical drawing SVG."),
         new("blueprint", "Export CadBlueprint JSON, HTML, SVG, and PDF sheets."),
     ];
