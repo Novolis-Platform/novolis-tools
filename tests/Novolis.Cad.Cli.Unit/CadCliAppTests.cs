@@ -30,6 +30,7 @@ public sealed class CadCliAppTests
             await Assert.That(File.ReadAllText(stl)).Contains("facet normal");
             await Assert.That(File.ReadAllText(svg)).Contains("<polygon");
             await Assert.That(CadCliApp.Measure(cad, name: null, fluid: null, json: true)).IsEqualTo(0);
+            await Assert.That(CadCliApp.Validate(cad, json: true)).IsEqualTo(0);
             var bom = Path.Combine(dir, "plate.csv");
             await Assert.That(CadCliApp.Export(
                 cad, scene: null, phys: null, stl: null, png: null, svg: null, snapshot: null, name: null,

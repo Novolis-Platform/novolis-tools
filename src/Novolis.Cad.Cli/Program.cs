@@ -137,6 +137,23 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(measureClass.AllTags)));
     root.Subcommands.Add(measure);
 
+    var validatePath = Arg("path", "Path to a .cadjson file.");
+    var validate = new Command("validate", "Treat remaining solids as colliders and check mesh health and intersections.");
+    validate.Arguments.Add(validatePath);
+    var validateClass = AddClassificationOptions(validate);
+    validate.Options.Add(jsonOption);
+    validate.SetAction(parse => CadCliApp.Validate(
+        parse.GetValue(validatePath)!,
+        parse.GetValue(jsonOption),
+        parse.GetValue(validateClass.Spaces),
+        parse.GetValue(validateClass.Layers),
+        parse.GetValue(validateClass.Tags),
+        parse.GetValue(validateClass.ExcludeSpaces),
+        parse.GetValue(validateClass.ExcludeLayers),
+        parse.GetValue(validateClass.ExcludeTags),
+        parse.GetValue(validateClass.AllTags)));
+    root.Subcommands.Add(validate);
+
     var facesPath = Arg("path", "Path to a .cadjson file.");
     var facesName = ReqOpt("--name", "Solid name.");
     var faces = new Command("faces", "List named faces on a solid.");

@@ -54,6 +54,7 @@ internal static class CadCliCatalog
         new("select", "Select entities by layer, space, and tag."),
         new("bounds", "Measure the document or one named solid."),
         new("measure", "Report volume, area, mass, weight, centroid, and buoyancy."),
+        new("validate", "Treat remaining solids as colliders and check mesh health and intersections."),
         new("faces", "List named faces on a solid."),
         new("tree", "List root solids an edit command can select."),
         new("add", "Add a primitive: box, cylinder, sphere, cone, wedge, tube, pyramid."),

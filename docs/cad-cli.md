@@ -64,7 +64,8 @@ An LLM can model a part without writing a new script for every change:
 3. `describe --json`, `tree --json`, and `faces --name <solid> --json`
 4. Apply one edit, or a JSON batch with `apply`
 5. `export --png` / `--snapshot` and `draw` to check the result
-6. Repeat from step 3
+6. `validate --json` to catch intersecting or empty colliders
+7. Repeat from step 3
 
 Prefer `--json`. The report names the file, roots, bounds, selected faces, and entity summaries. `--out` is optional on edit commands; the default is to write back to the input file.
 
@@ -101,6 +102,7 @@ novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad measure D:\parts\bracket.cadjson --name plate --fluid freshwater --json
+novolis-cad validate D:\parts\bracket.cadjson --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
 ```

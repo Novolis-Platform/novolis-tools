@@ -107,6 +107,36 @@ public static class CadCliApp
         return 0;
     });
 
+    public static int Validate(
+        string path,
+        bool json,
+        string? spaces = null,
+        string? layers = null,
+        string? tags = null,
+        string? excludeSpaces = null,
+        string? excludeLayers = null,
+        string? excludeTags = null,
+        bool requireAllTags = false) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var filter = CadCliHost.Classification(
+            spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags);
+        var classification = filter.IsEmpty ? null : filter;
+        var report = session.Validate(classification);
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(report, CadCliHost.Json));
+        }
+        else
+        {
+            Console.WriteLine($"ok={report.Ok} colliders={report.ColliderCount} errors={report.ErrorCount} warnings={report.WarningCount}");
+            foreach (var issue in report.Issues)
+                Console.WriteLine($"{issue.Severity}\t{issue.Code}\t{issue.Message}");
+        }
+
+        return report.Ok ? 0 : 2;
+    });
+
     public static int Bounds(string path, string? name, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);
