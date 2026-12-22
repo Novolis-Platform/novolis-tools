@@ -263,7 +263,7 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     var manY = Num("--y");
     var manZ = Num("--z");
     var manYaw = Num("--yaw");
-    var manExpress = Opt("--express", "Rigging expression, e.g. sit; leftKnee=95.");
+    var manExpress = Opt("--express", "Optional joint assignments, e.g. leftKnee=95.");
     var manOut = Opt("--out", "Optional output path.");
     var mannequin = new Command("mannequin", "Insert or update a painter mannequin reference.");
     mannequin.Arguments.Add(manFile);
@@ -294,7 +294,7 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     var poseFile = Arg("file", "Path to a .cadjson file.");
     var poseName = ReqOpt("--name", "Mannequin name.");
     var poseValue = ReqOpt("--pose", "stand, sit, crouch, or reach.");
-    var poseExpress = Opt("--express", "Optional joint expression after the pose.");
+    var poseExpress = Opt("--express", "Optional joint assignments after the pose.");
     var poseOut = Opt("--out", "Optional output path.");
     var pose = new Command("pose", "Set a mannequin pose.");
     pose.Arguments.Add(poseFile);

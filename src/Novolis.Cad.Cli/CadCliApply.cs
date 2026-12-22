@@ -55,7 +55,7 @@ internal static class CadCliApply
                     ? session.Rig(name).Pose(pose)
                     : session.Mannequin(name, pose, Num(op, "height") ?? CadMannequin.DefaultHeightMeters, Num(op, "x") ?? 0f, Num(op, "y") ?? 0f, Num(op, "z") ?? 0f, Num(op, "yaw") ?? 0f);
                 if (Str(op, "express") is { } express)
-                    rig.Express(express);
+                    CadMannequinAuthoring.ApplyText(rig.Entity, express);
                 return name;
             }
             case "pose":
@@ -65,7 +65,7 @@ internal static class CadCliApply
                     throw new ArgumentException("Pose must be stand, sit, crouch, or reach.");
                 var rig = session.Pose(name, pose);
                 if (Str(op, "express") is { } express)
-                    rig.Express(express);
+                    CadMannequinAuthoring.ApplyText(rig.Entity, express);
                 return name;
             }
             case "hole":

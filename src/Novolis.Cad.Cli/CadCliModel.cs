@@ -209,7 +209,7 @@ internal static class CadCliModel
         if (x is not null || y is not null || z is not null || yaw is not null)
             rig.Place(x ?? 0f, y ?? 0f, z ?? 0f, yaw ?? 0f);
         if (!string.IsNullOrWhiteSpace(express))
-            rig.Express(express);
+            CadMannequinAuthoring.ApplyText(rig.Entity, express);
         return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
     });
 
@@ -221,7 +221,7 @@ internal static class CadCliModel
                 throw new ArgumentException("Pose must be stand, sit, crouch, or reach.");
             var rig = session.Pose(name, parsed);
             if (!string.IsNullOrWhiteSpace(express))
-                rig.Express(express);
+                CadMannequinAuthoring.ApplyText(rig.Entity, express);
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 
