@@ -42,7 +42,7 @@ public static class CadCliApp
         return 0;
     }
 
-    public static int Run(string script, string output, string? stl, string? scene, string? phys, string? png, string? svg)
+    public static int Run(string script, string output, string? stl, string? scene, string? phys, string? png, string? svg, string? snapshot = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(script);
         ArgumentException.ThrowIfNullOrWhiteSpace(output);
@@ -59,6 +59,7 @@ public static class CadCliApp
         AddOptional(args, "--phys", phys);
         AddOptional(args, "--png", png);
         AddOptional(args, "--svg", svg);
+        AddOptional(args, "--snapshot", snapshot);
 
         var start = new ProcessStartInfo("dotnet")
         {

@@ -11,6 +11,7 @@ var runScene = new Option<string?>("--scene") { Description = "Optional .nov3djs
 var runPhys = new Option<string?>("--phys") { Description = "Optional .cadphys.json path." };
 var runPng = new Option<string?>("--png") { Description = "Optional PNG preview path." };
 var runSvg = new Option<string?>("--svg") { Description = "Optional SVG preview path." };
+var runSnapshot = new Option<string?>("--snapshot") { Description = "Optional four-view PNG contact sheet." };
 run.Arguments.Add(scriptArg);
 run.Options.Add(runOut);
 run.Options.Add(runStl);
@@ -18,6 +19,7 @@ run.Options.Add(runScene);
 run.Options.Add(runPhys);
 run.Options.Add(runPng);
 run.Options.Add(runSvg);
+run.Options.Add(runSnapshot);
 run.SetAction(parse => CadCliApp.Run(
     parse.GetValue(scriptArg)!,
     parse.GetValue(runOut)!,
@@ -25,7 +27,8 @@ run.SetAction(parse => CadCliApp.Run(
     parse.GetValue(runScene),
     parse.GetValue(runPhys),
     parse.GetValue(runPng),
-    parse.GetValue(runSvg)));
+    parse.GetValue(runSvg),
+    parse.GetValue(runSnapshot)));
 
 var describe = new Command("describe", "Print a compact summary of a .cadjson document.");
 var describePath = new Argument<string>("path") { Description = "Path to a .cadjson file." };
