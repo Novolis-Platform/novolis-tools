@@ -34,6 +34,7 @@
     <Project Path="src/Novolis.Tools.SystemMetrics.Cli/Novolis.Tools.SystemMetrics.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Sqlite.Cli/Novolis.Tools.Sqlite.Cli.csproj" />
     <Project Path="src/Novolis.Tools.Sqlite/Novolis.Tools.Sqlite.csproj" />
+    <Project Path="src/Novolis.Astro.Tool/Novolis.Astro.Tool.csproj" />
     <Project Path="src/Novolis.Cad.Cli/Novolis.Cad.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -52,6 +53,7 @@
     <Project Path="tests/Novolis.Tools.Sqlite.Unit/Novolis.Tools.Sqlite.Unit.csproj" />
     <Project Path="tests/Novolis.Tools.SystemMetrics.Cli.Unit/Novolis.Tools.SystemMetrics.Cli.Unit.csproj" />
     <Project Path="tests/Novolis.Manuscript.Cli.Unit/Novolis.Manuscript.Cli.Unit.csproj" />
+    <Project Path="tests/Novolis.Astro.Tool.Unit/Novolis.Astro.Tool.Unit.csproj" />
     <Project Path="tests/Novolis.Cad.Cli.Unit/Novolis.Cad.Cli.Unit.csproj" />
   </Folder>
   <Folder Name="/tools/">

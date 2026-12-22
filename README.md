@@ -62,6 +62,8 @@
 | `Novolis.Tools.Sqlite` | `dotnet add package Novolis.Tools.Sqlite` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.Sqlite/README.md) |
 | `Novolis.Tools.Sqlite.Cli` | `dotnet add package Novolis.Tools.Sqlite.Cli` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Tools.Sqlite.Cli/README.md) |
 | `Novolis.Xsd.Tool` | `dotnet add package Novolis.Xsd.Tool` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Xsd.Cli/README.md) |
+| `Novolis.Astro.Tool` | `dotnet tool install --global Novolis.Astro.Tool` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Astro.Tool/README.md) |
+| `Novolis.Cad.Cli` | `dotnet tool install --global Novolis.Cad.Cli` | [README](https://github.com/Novolis-Platform/novolis-tools/blob/main/src/Novolis.Cad.Cli/README.md) |
 
 For NuGet.org and Visual Studio, the **embedded** README.md inside each package is authoritative.
 
@@ -115,6 +117,7 @@ flowchart TB
 | `Novolis.Xsd.Tool` | `novolis-xsd` XSD / UBL / Peppol source generation |
 | `Novolis.Install` | `novolis` registry search, diagnostics, and package lifecycle command |
 | `Novolis.Cad.Cli` | `novolis-cad` fluent CAD script runner and `.cadjson` describe/export |
+| `Novolis.Astro.Tool` | `novolis-astro` catalog, cartography, route, and FTL tool |
 
 ## Quick start
 

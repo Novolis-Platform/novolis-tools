@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackageId>Novolis.Astro.Tool</PackageId>
+    <Description>dotnet tool novolis-astro — stellar catalog inspection, cartography, route planning, and configurable FTL transit calculations.</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>novolis-astro</ToolCommandName>
+    <RootNamespace>Novolis.Astro.Tool</RootNamespace>
+    <PackageTags>novolis;astro;astronomy;stellar;catalog;cartography;galactic;route;ftl;transit;dotnet-tool</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <LibraryReference Include="Novolis.Astro.Catalog.Data" />
+    <LibraryReference Include="Novolis.Astro.Routing" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+</Project>

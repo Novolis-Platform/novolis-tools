@@ -211,6 +211,22 @@
       ]
     },
     {
+      "key": "astro",
+      "displayName": "Novolis Astro",
+      "project": "src/Novolis.Astro.Tool/Novolis.Astro.Tool.csproj",
+      "packageId": "Novolis.Astro.Tool",
+      "command": "novolis-astro",
+      "tests": [
+        "tests/Novolis.Astro.Tool.Unit/Novolis.Astro.Tool.Unit.csproj"
+      ],
+      "changedPathGlobs": [
+        "src/Novolis.Astro.Tool/**",
+        "tests/Novolis.Astro.Tool.Unit/**",
+        "docs/astro-tool/**",
+        "Directory.Packages.props"
+      ]
+    },
+    {
       "key": "cad",
       "displayName": "Novolis Cad",
       "project": "src/Novolis.Cad.Cli/Novolis.Cad.Cli.csproj",

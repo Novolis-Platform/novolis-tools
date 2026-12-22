@@ -50,6 +50,10 @@
     <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
     <PackageVersion Include="System.IO.Abstractions" Version="22.3.0" />
     <PackageVersion Include="System.CommandLine" Version="2.0.13" />
+    <PackageVersion Include="Novolis.Astro.Abstractions" Version="2027.0.*" />
+    <PackageVersion Include="Novolis.Astro.Catalog" Version="2027.0.*" />
+    <PackageVersion Include="Novolis.Astro.Catalog.Data" Version="2027.0.*" />
+    <PackageVersion Include="Novolis.Astro.Routing" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Cad.Query" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Cad.Primitives" Version="2027.0.*" />
     <PackageVersion Include="TUnit" Version="1.75.0" />
