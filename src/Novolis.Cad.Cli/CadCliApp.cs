@@ -6,41 +6,129 @@ namespace Novolis.Cad.Cli;
 /// <summary>Headless describe / export / script-run operations for <c>novolis-cad</c>.</summary>
 public static class CadCliApp
 {
-    public static int Describe(string path)
-    {
-        var doc = CadQuery.Load(path);
-        Console.WriteLine(CadQuery.Describe(doc));
-        foreach (var hit in CadQuery.Find(doc))
-            Console.WriteLine($"{hit.Kind}\t{hit.Name}\t{hit.Summary}");
-        return 0;
-    }
+    public static int Describe(string path) => Describe(path, name: null, json: false);
 
-    public static int Export(string path, string? scene, string? phys, string? stl, string? png, string? svg)
+    public static int Describe(string path, string? name, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        CadCliHost.WriteReport(session, Path.GetFullPath(path), name, json);
+        if (!json && string.IsNullOrWhiteSpace(name))
+        {
+            foreach (var hit in CadQuery.Find(session.Document))
+                Console.WriteLine($"{hit.Kind}\t{hit.Name}\t{hit.Summary}");
+        }
+
+        return 0;
+    });
+
+    public static int Find(string path, string? kind, string? name, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var hits = CadQuery.Find(session.Document, CadCliHost.ParseKind(kind), name);
+        if (json)
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(hits.Select(hit => new { id = hit.Id, kind = hit.Kind?.ToString(), hit.Name, hit.Summary }), CadCliHost.Json));
+        else
+        {
+            foreach (var hit in hits)
+                Console.WriteLine($"{hit.Kind}\t{hit.Name}\t{hit.Summary}");
+        }
+
+        return 0;
+    });
+
+    public static int Bounds(string path, string? name, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var bounds = CadQuery.Bounds(session.Document, name);
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                name,
+                min = new[] { bounds.Min.X, bounds.Min.Y, bounds.Min.Z },
+                max = new[] { bounds.Max.X, bounds.Max.Y, bounds.Max.Z },
+                size = new[] { bounds.Size.X, bounds.Size.Y, bounds.Size.Z },
+                center = new[] { bounds.Center.X, bounds.Center.Y, bounds.Center.Z },
+            }, CadCliHost.Json));
+        }
+        else
+        {
+            Console.WriteLine($"min={bounds.Min.X:0.###},{bounds.Min.Y:0.###},{bounds.Min.Z:0.###}");
+            Console.WriteLine($"max={bounds.Max.X:0.###},{bounds.Max.Y:0.###},{bounds.Max.Z:0.###}");
+            Console.WriteLine($"size={bounds.Size.X:0.###},{bounds.Size.Y:0.###},{bounds.Size.Z:0.###}");
+        }
+
+        return 0;
+    });
+
+    public static int Faces(string path, string name, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        CadCliHost.WriteReport(session, Path.GetFullPath(path), name, json);
+        return 0;
+    });
+
+    public static int Tree(string path, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        if (json)
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { roots = session.RootNames() }, CadCliHost.Json));
+        else
+        {
+            foreach (var root in session.RootNames())
+                Console.WriteLine(root);
+        }
+
+        return 0;
+    });
+
+    public static int Export(string path, string? scene, string? phys, string? stl, string? png, string? svg) =>
+        Export(path, scene, phys, stl, png, svg, snapshot: null, name: null, orbit: null, elevation: null, aim: null, distance: null, size: null, json: false);
+
+    public static int Export(
+        string path,
+        string? scene,
+        string? phys,
+        string? stl,
+        string? png,
+        string? svg,
+        string? snapshot,
+        string? name,
+        float? orbit,
+        float? elevation,
+        string? aim,
+        float? distance,
+        string? size,
+        bool json) => CadCliHost.Guard(() =>
     {
         if (string.IsNullOrWhiteSpace(scene)
             && string.IsNullOrWhiteSpace(phys)
             && string.IsNullOrWhiteSpace(stl)
             && string.IsNullOrWhiteSpace(png)
-            && string.IsNullOrWhiteSpace(svg))
+            && string.IsNullOrWhiteSpace(svg)
+            && string.IsNullOrWhiteSpace(snapshot))
         {
-            Console.Error.WriteLine("export requires --scene, --phys, --stl, --png, and/or --svg.");
+            Console.Error.WriteLine("export requires --scene, --phys, --stl, --png, --svg, and/or --snapshot.");
             return 2;
         }
 
-        var model = CadModel.Load(path);
+        var session = CadSession.Open(path);
+        var view = CadCliHost.Camera(orbit, elevation, aim, distance, size);
         if (!string.IsNullOrWhiteSpace(scene))
-            model.ExportScene(scene);
+            session.ExportScene(scene);
         if (!string.IsNullOrWhiteSpace(phys))
-            model.ExportPhys(phys);
+            session.ExportPhys(phys);
         if (!string.IsNullOrWhiteSpace(stl))
-            model.ExportStl(stl);
+            session.ExportStl(stl, name);
         if (!string.IsNullOrWhiteSpace(png))
-            model.ExportPng(png);
+            session.ExportPng(png, view, name);
         if (!string.IsNullOrWhiteSpace(svg))
-            model.ExportSvg(svg);
-        Console.WriteLine(CadQuery.Describe(model.Document));
+            session.ExportSvg(svg, view, name);
+        if (!string.IsNullOrWhiteSpace(snapshot))
+            session.Snapshot(snapshot, name);
+        CadCliHost.WriteReport(session, Path.GetFullPath(path), name, json);
         return 0;
-    }
+    });
 
     public static int Run(string script, string output, string? stl, string? scene, string? phys, string? png, string? svg, string? snapshot = null)
     {

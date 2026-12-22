@@ -1,0 +1,74 @@
+using System.Text.Json;
+
+namespace Novolis.Cad.Cli;
+
+internal static class CadCliCatalog
+{
+    public static int Commands(bool json)
+    {
+        if (json)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(Entries, CadCliHost.Json));
+            return 0;
+        }
+
+        foreach (var entry in Entries)
+            Console.WriteLine($"{entry.Command}  {entry.Summary}");
+        return 0;
+    }
+
+    public static int Formats(bool json)
+    {
+        var formats = new
+        {
+            import = new[] { ".cadjson", ".dxf", ".stl" },
+            export = new[] { ".cadjson", ".stl", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf" },
+            document = ".cadjson",
+            units = "meters",
+            up = "+Y",
+            ground = "CadPlane.Xz",
+        };
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(formats, CadCliHost.Json));
+        else
+        {
+            Console.WriteLine("import=.cadjson,.dxf,.stl");
+            Console.WriteLine("export=.cadjson,.stl,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint");
+            Console.WriteLine("units=meters up=+Y ground=Xz");
+        }
+
+        return 0;
+    }
+
+    private static readonly CadCliCommandInfo[] Entries =
+    [
+        new("commands", "List every command. Prefer --json."),
+        new("formats", "List import and export formats."),
+        new("new", "Create an empty .cadjson document."),
+        new("import", "Import .cadjson, .dxf, or .stl. An existing --out .cadjson receives an STL mesh."),
+        new("describe", "Summarize a document, roots, bounds, and optional faces."),
+        new("find", "Find entities by kind and/or name."),
+        new("bounds", "Measure the document or one named solid."),
+        new("faces", "List named faces on a solid."),
+        new("tree", "List root solids an edit command can select."),
+        new("add", "Add a primitive: box, cylinder, sphere, cone, wedge, tube, pyramid."),
+        new("hole", "Cut a circular hole on a named face."),
+        new("extrude", "Extrude or cut a sketch on a named face."),
+        new("cut", "Subtract one named solid from another."),
+        new("union", "Union two named solids."),
+        new("intersect", "Intersect two named solids."),
+        new("place", "Sit a named solid on another solid's face."),
+        new("weld", "Union touching named solids."),
+        new("move", "Translate a named solid."),
+        new("rotate", "Rotate a named solid around its bounds center."),
+        new("mirror", "Mirror a named solid across yz, xz, or yx."),
+        new("rename", "Rename a root solid."),
+        new("color", "Set a root solid RGB color in 0-1."),
+        new("delete", "Remove a root solid."),
+        new("apply", "Run a JSON array of modeling operations."),
+        new("run", "Run a C# file-based Cad.Query script."),
+        new("export", "Export STL, scene, phys, PNG, SVG, and/or a contact sheet."),
+        new("draw", "Write an orthographic technical drawing SVG."),
+        new("blueprint", "Export CadBlueprint JSON, HTML, SVG, and PDF sheets."),
+    ];
+}

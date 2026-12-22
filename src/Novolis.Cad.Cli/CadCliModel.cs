@@ -1,0 +1,184 @@
+using Novolis.Cad.Query;
+using Novolis.Cad.Query.Bodies;
+
+namespace Novolis.Cad.Cli;
+
+internal static class CadCliModel
+{
+    public static int New(string output, string? name, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Create(name ?? Path.GetFileNameWithoutExtension(output));
+        return CadCliHost.SaveAndReport(session, Path.GetFullPath(output), selected: null, json);
+    });
+
+    public static int Add(
+        string file,
+        string shape,
+        string name,
+        float? width,
+        float? depth,
+        float? height,
+        float? diameter,
+        float? outer,
+        float? inner,
+        float? x,
+        float? y,
+        float? z,
+        string? rgb,
+        string? output,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadCliHost.OpenOrCreate(file, createIfMissing: true);
+        var body = CadCliHost.ParseShape(shape, name, width, depth, height, diameter, outer, inner, CadCliHost.ParseRgb(rgb));
+        if (x is not null || y is not null || z is not null)
+            body = body.Move(x ?? 0f, y ?? 0f, z ?? 0f);
+        session.Add(body, name);
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+    });
+
+    public static int Hole(
+        string file,
+        string name,
+        string face,
+        float diameter,
+        float? depth,
+        float dx,
+        float dy,
+        float? wallDegrees,
+        string? output,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(file);
+        var body = session.Solid(name);
+        var point = CadCliHost.Face(body, face, wallDegrees).Center.Move(dx, dy);
+        session.Replace(name, CadCliHost.Face(body, face, wallDegrees).Hole(diameter, depth, point));
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+    });
+
+    public static int Extrude(
+        string file,
+        string name,
+        string face,
+        string sketch,
+        float? width,
+        float? height,
+        float? diameter,
+        float? length,
+        string? points,
+        float? amount,
+        bool through,
+        bool cut,
+        float dx,
+        float dy,
+        float? wallDegrees,
+        string? output,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(file);
+        var body = session.Solid(name);
+        var profile = CadCliHost.ParseSketch(sketch, width, height, diameter, length, points);
+        var faceRef = CadCliHost.Face(body, face, wallDegrees);
+        var feature = faceRef.Extrude(profile, amount ?? 0f, through, faceRef.Center.Move(dx, dy));
+        session.Replace(name, cut || through ? body - feature : body + feature);
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+    });
+
+    public static int Boolean(string file, string name, string with, CadBooleanOp op, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            var left = session.Solid(name);
+            var right = session.Solid(with);
+            var next = op switch
+            {
+                CadBooleanOp.Union => left + right,
+                CadBooleanOp.Subtract => left - right,
+                CadBooleanOp.Intersect => left & right,
+                _ => throw new ArgumentOutOfRangeException(nameof(op), op, null),
+            };
+            session.Remove(with);
+            session.Replace(name, next);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Place(
+        string file,
+        string name,
+        string on,
+        string face,
+        float dx,
+        float dy,
+        float? wallDegrees,
+        string? output,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(file);
+        var part = session.Solid(name);
+        var host = session.Solid(on);
+        var faceRef = CadCliHost.Face(host, face, wallDegrees);
+        session.Replace(name, Body.Place(part, faceRef, faceRef.Center.Move(dx, dy)));
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+    });
+
+    public static int Weld(string file, string names, string? output, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(file);
+        var parts = names.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2)
+            throw new ArgumentException("Weld needs at least two --names.");
+        var bodies = parts.Select(session.Solid).ToArray();
+        var fused = Body.Weld(bodies);
+        for (var i = 1; i < parts.Length; i++)
+            session.Remove(parts[i]);
+        session.Replace(parts[0], fused);
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), parts[0], json);
+    });
+
+    public static int Move(string file, string name, float x, float y, float z, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Replace(name, session.Solid(name).Move(x, y, z));
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Rotate(string file, string name, string axis, float degrees, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Replace(name, session.Solid(name).Rotate(CadCliHost.ParseAxis(axis), degrees));
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Mirror(string file, string name, string plane, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Replace(name, session.Solid(name).Mirror(CadCliHost.ParsePlane(plane)));
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Rename(string file, string name, string next, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Rename(name, next);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), next, json);
+        });
+
+    public static int Color(string file, string name, string rgb, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            var color = CadCliHost.ParseRgb(rgb) ?? throw new ArgumentException("Color must be r,g,b.");
+            session.Color(name, color[0], color[1], color[2]);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Delete(string file, string name, string? output, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(file);
+        session.Remove(name);
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), selected: null, json);
+    });
+}

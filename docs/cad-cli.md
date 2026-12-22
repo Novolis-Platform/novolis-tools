@@ -1,0 +1,409 @@
+# novolis-cad
+
+`novolis-cad` is the conversational CAD host for people and LLMs. The tool package is `Novolis.Cad.Cli`. The library is `Novolis.Cad.Query`.
+
+Use a C# script when the first model is easier as code. After that, keep the saved `.cadjson` and talk to it with inspect, edit, import, export, and drawing commands. Every mutating command writes the document and prints a report the next command can use.
+
+Package README: [src/Novolis.Cad.Cli/README.md](../src/Novolis.Cad.Cli/README.md). Library session API: [novolis-cad cli.md](https://github.com/Novolis-Platform/novolis-cad/blob/main/docs/cli.md).
+
+## Install
+
+```powershell
+dotnet tool install --global Novolis.Cad.Cli
+```
+
+Requires the .NET 11 SDK. File-based scripts restore `Novolis.Cad.Query` from GitHub Packages:
+
+```text
+https://nuget.pkg.github.com/Novolis-Platform/index.json
+```
+
+```powershell
+novolis-cad commands --json
+novolis-cad formats --json
+novolis-cad --help
+```
+
+Exit code `0` is success. Exit code `2` is a modeling or file error; the message is on stderr.
+
+## Frame
+
+| Item | Value |
+| --- | --- |
+| Units | meters |
+| Up | +Y |
+| Ground | XZ (`CadPlane.Xz`) |
+| Front | −Z |
+| Right | +X |
+| Numbers | decimal point, invariant culture |
+| Preview camera | 45° orbit, 45° elevation |
+
+A box uses `--width` on X, `--depth` on Z, and `--height` on Y. A cylinder stands on +Y.
+
+On a named face, `--dx` follows face-right and `--dy` follows face-up. The face frame is right-handed: right × up is the outward normal.
+
+| Face | Normal | Right | Up |
+| --- | --- | --- | --- |
+| `top` | +Y | +X | −Z |
+| `bottom` | −Y | +X | +Z |
+| `right` | +X | −Z | +Y |
+| `left` | −X | +Z | +Y |
+| `back` | +Z | +X | +Y |
+| `front` | −Z | −X | +Y |
+
+After a save, CLI faces are the current bounds faces `top`, `bottom`, `front`, `back`, `left`, and `right`. A cylinder also offers `wall`. A sphere or cone offers `surface`. `--degrees` on `wall` is 0 at +X and increases toward +Z.
+
+Do not invent face names. Read `faces --name <solid> --json` after each save. A stored extrude cap named `end` does not survive save and reload; pick the matching bounds face instead.
+
+## LLM loop
+
+An LLM can model a part without writing a new script for every change:
+
+1. `novolis-cad commands --json` and `novolis-cad formats --json`
+2. Create, import, or open a document
+3. `describe --json`, `tree --json`, and `faces --name <solid> --json`
+4. Apply one edit, or a JSON batch with `apply`
+5. `export --png` / `--snapshot` and `draw` to check the result
+6. Repeat from step 3
+
+Prefer `--json`. The report names the file, roots, bounds, selected faces, and entity summaries. `--out` is optional on edit commands; the default is to write back to the input file.
+
+Keep one root name per solid. Later commands select by that name. Operand solids consumed by a boolean stay in the file; `tree` lists only the roots an edit can select.
+
+## Formats
+
+| Direction | Formats |
+| --- | --- |
+| Document | `.cadjson` |
+| Import | `.cadjson`, `.json`, `.dxf`, `.stl` |
+| Export | `.stl`, `.nov3djson`, `.cadphys.json`, `.png`, `.svg`, contact-sheet `.png` |
+| Drawing | orthographic `.svg` |
+| Blueprint | companion JSON plus HTML / SVG / PDF sheets for wall documents |
+
+`.cadjson` is the working document. Import a foreign file into `.cadjson`, then edit. Export when the next tool needs a mesh, scene, preview, or sheet.
+
+STEP, IGES, and native vendor files are outside this tool. Convert those to STL first, then import the mesh.
+
+## Create, import, inspect
+
+```powershell
+novolis-cad new --out D:\parts\bracket.cadjson --name bracket --json
+novolis-cad import D:\parts\plan.dxf --out D:\parts\plan.cadjson --json
+novolis-cad import D:\parts\scan.stl --out D:\parts\scan.cadjson --name scan --json
+novolis-cad import D:\parts\scan.stl --out D:\parts\bracket.cadjson --name scan --json
+novolis-cad describe D:\parts\bracket.cadjson --name plate --json
+novolis-cad tree D:\parts\bracket.cadjson --json
+novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
+novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
+novolis-cad faces D:\parts\bracket.cadjson --name plate --json
+```
+
+`new` writes an empty document. `add` also creates the file when it is missing.
+
+`import` of `.cadjson` copies the document to `--out`. `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl` welds the mesh and stores one mesh solid. When `--out` already exists as `.cadjson`, an STL import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name.
+
+`describe` prints the compact summary. Pass `--name` to include that solid's faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid.
+
+### JSON report
+
+Mutating commands and inspect commands with `--json` write:
+
+```json
+{
+  "path": "D:\\parts\\bracket.cadjson",
+  "name": "bracket",
+  "summary": "…",
+  "roots": ["plate"],
+  "bounds": {
+    "min": [-0.05, -0.005, -0.03],
+    "max": [0.05, 0.005, 0.03],
+    "size": [0.1, 0.01, 0.06],
+    "center": [0, 0, 0]
+  },
+  "selected": "plate",
+  "faces": [
+    {
+      "name": "top",
+      "origin": [0, 0.005, 0],
+      "normal": [0, 1, 0],
+      "right": [1, 0, 0],
+      "up": [0, 0, -1],
+      "width": 0.1,
+      "height": 0.06
+    }
+  ],
+  "entities": [
+    { "id": "…", "kind": "Boolean", "name": "plate", "summary": "…" }
+  ]
+}
+```
+
+Use `faces[].origin` as the face center. Offset the next hole with `--dx` / `--dy` from that center. If the center sits in a through-hole, the sample misses the mesh and the command fails; move the sample or pick another face.
+
+## Add primitives
+
+```powershell
+novolis-cad add D:\parts\bracket.cadjson box --name plate --width 0.100 --depth 0.060 --height 0.010 --json
+novolis-cad add D:\parts\bracket.cadjson cylinder --name pin --diameter 0.012 --height 0.020 --x 0.040 --json
+novolis-cad add D:\parts\bracket.cadjson sphere --name ball --diameter 0.020 --json
+novolis-cad add D:\parts\bracket.cadjson cone --name tip --diameter 0.020 --height 0.030 --json
+novolis-cad add D:\parts\bracket.cadjson wedge --name ramp --width 0.040 --depth 0.030 --height 0.020 --json
+novolis-cad add D:\parts\bracket.cadjson tube --name bush --outer 0.024 --inner 0.016 --height 0.020 --json
+novolis-cad add D:\parts\bracket.cadjson pyramid --name cap --width 0.030 --depth 0.030 --height 0.020 --json
+```
+
+| Shape | Required sizes |
+| --- | --- |
+| `box` | `--width --depth --height` |
+| `cylinder` | `--diameter --height` |
+| `sphere` | `--diameter` |
+| `cone` | `--diameter --height` |
+| `wedge` | `--width --depth --height` |
+| `tube` | `--outer --inner --height` |
+| `pyramid` | `--width --depth --height` |
+
+Optional: `--x --y --z` to place the solid, `--rgb 0.7,0.7,0.72` for color in 0–1, `--out` to write a copy.
+
+A duplicate root name fails. Rename or delete the existing solid first.
+
+## Features on a named face
+
+```powershell
+novolis-cad hole D:\parts\bracket.cadjson --name plate --face top --diameter 0.008 --json
+novolis-cad hole D:\parts\bracket.cadjson --name plate --face top --diameter 0.005 --dx 0.040 --dy 0.020 --json
+novolis-cad hole D:\parts\bracket.cadjson --name plate --face top --diameter 0.006 --depth 0.004 --json
+novolis-cad extrude D:\parts\bracket.cadjson --name plate --face top --sketch rect --width 0.030 --height 0.030 --amount 0.020 --json
+novolis-cad extrude D:\parts\bracket.cadjson --name plate --face top --sketch circle --diameter 0.012 --through --json
+novolis-cad extrude D:\parts\bracket.cadjson --name plate --face top --sketch slot --length 0.030 --diameter 0.010 --amount 0.004 --json
+novolis-cad extrude D:\parts\bracket.cadjson --name plate --face front --sketch ellipse --width 0.024 --height 0.012 --amount 0.004 --json
+novolis-cad extrude D:\parts\bracket.cadjson --name plate --face top --sketch polygon --points "-0.010,-0.008;0.010,-0.008;0,0.010" --amount 0.006 --json
+novolis-cad hole D:\parts\bracket.cadjson --name pin --face wall --degrees 90 --diameter 0.004 --json
+```
+
+`hole` without `--depth` cuts through the solid. `extrude --through` or `--cut` subtracts. A missing `--amount` on a join extrude is zero and will fail; pass the height of the boss.
+
+| Sketch | Required |
+| --- | --- |
+| `rect` | `--width --height` |
+| `circle` | `--diameter` |
+| `slot` | `--length --diameter` |
+| `ellipse` | `--width --height` |
+| `polygon` | `--points x,y;x,y;x,y` (convex outline) |
+
+## Assemblies and transforms
+
+```powershell
+novolis-cad place D:\parts\bracket.cadjson --name pin --on plate --face top --json
+novolis-cad weld D:\parts\bracket.cadjson --names plate,pin --json
+novolis-cad cut D:\parts\bracket.cadjson --name plate --with pin --json
+novolis-cad union D:\parts\bracket.cadjson --name plate --with pin --json
+novolis-cad intersect D:\parts\bracket.cadjson --name plate --with pin --json
+novolis-cad move D:\parts\bracket.cadjson --name plate --x 0.010 --json
+novolis-cad rotate D:\parts\bracket.cadjson --name plate --axis y --degrees 90 --json
+novolis-cad mirror D:\parts\bracket.cadjson --name plate --plane yz --json
+novolis-cad rename D:\parts\bracket.cadjson --name plate --to base --json
+novolis-cad color D:\parts\bracket.cadjson --name base --rgb 0.62,0.64,0.66 --json
+novolis-cad delete D:\parts\bracket.cadjson --name pin --json
+```
+
+`place` sits `--name` on `--on` / `--face`. `weld` unions a contacting selection and keeps the first name. Bounds may meet within 0.2 mm. A gap throws.
+
+`cut`, `union`, and `intersect` consume `--with` and keep `--name`. `rotate` turns the solid around its bounds center. `--axis` is `x`, `y`, `z`, `-x`, `-y`, or `-z`. `mirror --plane` is `yz`, `xz`, or `yx` (default `yz`).
+
+## Batch apply
+
+Write the operations an LLM already decided, then run them as one step:
+
+```json
+[
+  { "op": "add", "shape": "box", "name": "plate", "width": 0.100, "depth": 0.060, "height": 0.010 },
+  { "op": "hole", "name": "plate", "face": "top", "diameter": 0.008 },
+  { "op": "add", "shape": "cylinder", "name": "pin", "diameter": 0.012, "height": 0.020, "x": 0.040 },
+  { "op": "place", "name": "pin", "on": "plate", "face": "top" },
+  { "op": "weld", "names": "plate,pin" }
+]
+```
+
+```powershell
+novolis-cad apply D:\parts\bracket.cadjson --ops D:\parts\bracket.ops.json --json
+```
+
+`apply` creates the document when the file is missing. Numbers may be JSON numbers or invariant strings. Boolean flags are JSON `true`.
+
+| `op` | Fields |
+| --- | --- |
+| `add` | `shape`, `name`, shape sizes, optional `x` `y` `z` `rgb` |
+| `hole` | `name`, `face`, `diameter`, optional `depth` `dx` `dy` `degrees` |
+| `extrude` | `name`, `face`, `sketch`, sketch sizes, optional `amount` `through` `cut` `dx` `dy` `degrees` `points` |
+| `cut` / `union` / `intersect` | `name`, `with` |
+| `place` | `name`, `on`, `face`, optional `dx` `dy` `degrees` |
+| `weld` | `names` (comma-separated) |
+| `move` | `name`, optional `x` `y` `z` |
+| `rotate` | `name`, `axis`, `degrees` |
+| `mirror` | `name`, optional `plane` |
+| `rename` | `name`, `to` |
+| `color` | `name`, `rgb` |
+| `delete` | `name` |
+
+If one op fails, the document is not saved. Fix the batch and run it again.
+
+## Scripts for the first model
+
+Use a C# file-based app when the first shape is easier as code. After that, edit the saved `.cadjson` with the commands above.
+
+```csharp
+#:property TargetFramework=net11.0
+#:property PublishAot=false
+#:property PackAsTool=false
+#:property ImplicitUsings=enable
+#:property Nullable=enable
+#:property ManagePackageVersionsCentrally=false
+#:package Novolis.Cad.Query@2027.0.*
+using Novolis.Cad.Query;
+using Novolis.Cad.Query.Bodies;
+
+return CadScript.Run(args, Build);
+
+static Body Build()
+{
+    var plate = Body.Box(0.100f, 0.060f, 0.010f, "plate");
+    plate += plate.Top.Extrude(Sketch.Rect(0.030f, 0.030f), amount: 0.020f);
+    plate -= plate.Top.Extrude(Sketch.Circle(0.012f), through: true);
+    return plate;
+}
+```
+
+```powershell
+novolis-cad run D:\parts\plate.cs --out D:\parts\plate.cadjson --stl D:\parts\plate.stl --png D:\parts\plate.png --svg D:\parts\plate.svg --snapshot D:\parts\plate-sheet.png
+```
+
+`run` forwards `--out`, `--stl`, `--scene`, `--phys`, `--png`, `--svg`, and `--snapshot` to the script. Scripts use the typed library API (`CadPlane`, `CadFace`, `Body`, `Sketch`). They do not take public string selectors.
+
+A script can also open an existing document with `CadSession`:
+
+```csharp
+#:property TargetFramework=net11.0
+#:property PublishAot=false
+#:property PackAsTool=false
+#:property ImplicitUsings=enable
+#:property Nullable=enable
+#:property ManagePackageVersionsCentrally=false
+#:package Novolis.Cad.Query@2027.0.*
+using Novolis.Cad.Query;
+
+var session = CadSession.Open(@"D:\parts\plate.cadjson");
+var plate = session.Solid("plate");
+session.Replace("plate", plate.Top.Hole(0.008f));
+session.Save(@"D:\parts\plate.cadjson");
+return 0;
+```
+
+Prefer CLI commands for one-off edits. Prefer a script when the same generator must run again from parameters.
+
+## Export and technical drawings
+
+```powershell
+novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
+novolis-cad export D:\parts\bracket.cadjson --name plate --stl D:\parts\plate.stl --png D:\parts\plate.png --size 800x600
+novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
+novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
+```
+
+`export` needs at least one of `--stl`, `--scene`, `--phys`, `--png`, `--svg`, or `--snapshot`. `--name` limits STL and previews to one solid. Camera options: `--orbit`, `--elevation`, `--aim x,y,z`, `--distance`, `--size WIDTHxHEIGHT`.
+
+`draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the document size. `--name` draws one solid.
+
+`blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. A solid plate can still write diagnostics; the command then exits `2` when the exporter reports failure.
+
+## How to model a new part
+
+1. Decide the stock: a box, cylinder, tube, imported mesh, or a script.
+2. Name every solid. Later commands select by that name.
+3. Put features on named faces. Read `faces --json` before choosing `--dx` and `--dy`.
+4. Use `place` and `weld` for assemblies. Use `cut` when one solid is already in the document.
+5. Check `bounds --json`, a PNG, and `draw` before calling the part done.
+6. Keep a script only when the same generator must run again from parameters.
+
+### Plate with holes
+
+```powershell
+novolis-cad add D:\parts\plate.cadjson box --name plate --width 0.080 --depth 0.060 --height 0.010 --json
+novolis-cad hole D:\parts\plate.cadjson --name plate --face top --diameter 0.008 --json
+novolis-cad hole D:\parts\plate.cadjson --name plate --face top --diameter 0.005 --dx 0.030 --dy 0.020 --json
+novolis-cad export D:\parts\plate.cadjson --png D:\parts\plate.png --snapshot D:\parts\plate-sheet.png
+novolis-cad draw D:\parts\plate.cadjson --out D:\parts\plate-drawing.svg --views front,right,top --title plate
+```
+
+### Boss, then a pin
+
+```powershell
+novolis-cad extrude D:\parts\bracket.cadjson --name plate --face top --sketch rect --width 0.030 --height 0.030 --amount 0.020 --json
+novolis-cad add D:\parts\bracket.cadjson cylinder --name pin --diameter 0.012 --height 0.020 --json
+novolis-cad place D:\parts\bracket.cadjson --name pin --on plate --face top --json
+novolis-cad weld D:\parts\bracket.cadjson --names plate,pin --json
+```
+
+### Imported mesh, then a cut
+
+```powershell
+novolis-cad import D:\parts\scan.stl --out D:\parts\housing.cadjson --name scan --json
+novolis-cad add D:\parts\housing.cadjson cylinder --name bore --diameter 0.010 --height 0.040 --json
+novolis-cad cut D:\parts\housing.cadjson --name scan --with bore --json
+```
+
+Mesh booleans are approximate. Prefer analytic primitives when the part can be built from them.
+
+### Floor plan to sheets
+
+```powershell
+novolis-cad import D:\parts\plan.dxf --out D:\parts\plan.cadjson --json
+novolis-cad describe D:\parts\plan.cadjson --json
+novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
+```
+
+## Command catalog
+
+| Command | Role |
+| --- | --- |
+| `commands` | List every command |
+| `formats` | List import and export formats |
+| `new` | Create an empty `.cadjson` |
+| `import` | Bring in `.cadjson`, `.dxf`, or `.stl` |
+| `describe` | Summarize a document |
+| `find` | Find entities by kind and/or name |
+| `bounds` | Measure the document or one solid |
+| `faces` | List named faces on a solid |
+| `tree` | List root solids |
+| `add` | Add a primitive |
+| `hole` | Cut a circular hole on a named face |
+| `extrude` | Join or cut a sketch on a named face |
+| `cut` / `union` / `intersect` | Boolean two named solids |
+| `place` | Sit a solid on another solid's face |
+| `weld` | Union touching named solids |
+| `move` / `rotate` / `mirror` | Transform a named solid |
+| `rename` / `color` / `delete` | Housekeeping |
+| `apply` | Run a JSON array of modeling operations |
+| `run` | Run a C# file-based Cad.Query script |
+| `export` | STL, scene, phys, PNG, SVG, contact sheet |
+| `draw` | Orthographic technical drawing SVG |
+| `blueprint` | Wall / space / opening sheets |
+
+`novolis-cad <command> --help` prints the flags for that command.
+
+## Limits
+
+- Analytic `.cadjson` solids are the modeling core. Mesh import and mesh booleans are approximate.
+- After save, CLI faces are bounds faces. Stored extrude names such as `end` are for in-memory scripts before the first save.
+- `draw` is an orthographic feature-edge sheet with overall size. It is not a hidden-line, section, or GD&T engine.
+- `blueprint` expects walls, spaces, and openings.
+- There is no STEP import and no DXF export.
+- A face sample that misses the mesh throws. Offset with `--dx` / `--dy`, or pick another face.
+
+## Related
+
+| Package | Notes |
+| --- | --- |
+| `Novolis.Cad.Query` | Typed Workplane, Body, and `CadSession` API |
+| `Novolis.Cad.Dxf` | DXF import |
+| `Novolis.Cad.Blueprint` | Wall / space / opening sheets |
+| `Novolis.Cad.Primitives` | `.cadjson` DTOs |

@@ -1,62 +1,541 @@
 using System.CommandLine;
+using System.Globalization;
 using Novolis.Cad.Cli;
+using Novolis.Cad.Query;
 
-var root = new RootCommand("novolis-cad — run fluent CAD scripts and describe/export .cadjson documents.");
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
-var run = new Command("run", "Run a C# file-based CAD script whose Build path writes --out.");
-var scriptArg = new Argument<string>("script") { Description = "Path to a .cs file-based app." };
-var runOut = new Option<string>("--out") { Description = "Output .cadjson path.", Required = true };
-var runStl = new Option<string?>("--stl") { Description = "Optional STL path." };
-var runScene = new Option<string?>("--scene") { Description = "Optional .nov3djson path." };
-var runPhys = new Option<string?>("--phys") { Description = "Optional .cadphys.json path." };
-var runPng = new Option<string?>("--png") { Description = "Optional PNG preview path." };
-var runSvg = new Option<string?>("--svg") { Description = "Optional SVG preview path." };
-var runSnapshot = new Option<string?>("--snapshot") { Description = "Optional four-view PNG contact sheet." };
-run.Arguments.Add(scriptArg);
-run.Options.Add(runOut);
-run.Options.Add(runStl);
-run.Options.Add(runScene);
-run.Options.Add(runPhys);
-run.Options.Add(runPng);
-run.Options.Add(runSvg);
-run.Options.Add(runSnapshot);
-run.SetAction(parse => CadCliApp.Run(
-    parse.GetValue(scriptArg)!,
-    parse.GetValue(runOut)!,
-    parse.GetValue(runStl),
-    parse.GetValue(runScene),
-    parse.GetValue(runPhys),
-    parse.GetValue(runPng),
-    parse.GetValue(runSvg),
-    parse.GetValue(runSnapshot)));
+var root = new RootCommand("novolis-cad — conversational CAD modeling, inspect, edit, import, export, and technical drawings.");
 
-var describe = new Command("describe", "Print a compact summary of a .cadjson document.");
-var describePath = new Argument<string>("path") { Description = "Path to a .cadjson file." };
-describe.Arguments.Add(describePath);
-describe.SetAction(parse => CadCliApp.Describe(parse.GetValue(describePath)!));
+var jsonOption = new Option<bool>("--json") { Description = "Write a JSON report for the next modeling step." };
 
-var export = new Command("export", "Export scene, phys, STL, PNG, and/or SVG from a .cadjson document.");
-var exportPath = new Argument<string>("path") { Description = "Path to a .cadjson file." };
-var exportScene = new Option<string?>("--scene") { Description = "Output .nov3djson path." };
-var exportPhys = new Option<string?>("--phys") { Description = "Output .cadphys.json path." };
-var exportStl = new Option<string?>("--stl") { Description = "Output STL path." };
-var exportPng = new Option<string?>("--png") { Description = "Output PNG preview path." };
-var exportSvg = new Option<string?>("--svg") { Description = "Output SVG preview path." };
-export.Arguments.Add(exportPath);
-export.Options.Add(exportScene);
-export.Options.Add(exportPhys);
-export.Options.Add(exportStl);
-export.Options.Add(exportPng);
-export.Options.Add(exportSvg);
-export.SetAction(parse => CadCliApp.Export(
-    parse.GetValue(exportPath)!,
-    parse.GetValue(exportScene),
-    parse.GetValue(exportPhys),
-    parse.GetValue(exportStl),
-    parse.GetValue(exportPng),
-    parse.GetValue(exportSvg)));
+root.Subcommands.Add(Cmd("commands", "List every command.", jsonOption, parse => CadCliCatalog.Commands(parse.GetValue(jsonOption))));
+root.Subcommands.Add(Cmd("formats", "List import and export formats.", jsonOption, parse => CadCliCatalog.Formats(parse.GetValue(jsonOption))));
 
-root.Subcommands.Add(run);
-root.Subcommands.Add(describe);
-root.Subcommands.Add(export);
+var newOut = ReqOpt("--out", "Output .cadjson path.");
+var newName = Opt("--name", "Document name.");
+var create = new Command("new", "Create an empty .cadjson document.");
+create.Options.Add(newOut);
+create.Options.Add(newName);
+create.Options.Add(jsonOption);
+create.SetAction(parse => CadCliModel.New(parse.GetValue(newOut)!, parse.GetValue(newName), parse.GetValue(jsonOption)));
+root.Subcommands.Add(create);
+
+var importPath = Arg("path", "Source .cadjson, .dxf, or .stl.");
+var importOut = ReqOpt("--out", "Output .cadjson path.");
+var importName = Opt("--name", "Document or mesh name.");
+var import = new Command("import", "Import .cadjson, .dxf, or .stl. An existing --out .cadjson receives an STL mesh.");
+import.Arguments.Add(importPath);
+import.Options.Add(importOut);
+import.Options.Add(importName);
+import.Options.Add(jsonOption);
+import.SetAction(parse => CadCliImport.Import(parse.GetValue(importPath)!, parse.GetValue(importOut)!, parse.GetValue(importName), parse.GetValue(jsonOption)));
+root.Subcommands.Add(import);
+
+AddInspect(root, jsonOption);
+AddModel(root, jsonOption);
+AddExport(root, jsonOption);
+AddRun(root);
+
 return await root.Parse(args).InvokeAsync().ConfigureAwait(false);
+
+static void AddInspect(RootCommand root, Option<bool> jsonOption)
+{
+    var describePath = Arg("path", "Path to a .cadjson file.");
+    var describeName = Opt("--name", "Optional solid whose faces should be listed.");
+    var describe = new Command("describe", "Print a compact summary of a .cadjson document.");
+    describe.Arguments.Add(describePath);
+    describe.Options.Add(describeName);
+    describe.Options.Add(jsonOption);
+    describe.SetAction(parse => CadCliApp.Describe(parse.GetValue(describePath)!, parse.GetValue(describeName), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(describe);
+
+    var findPath = Arg("path", "Path to a .cadjson file.");
+    var findKind = Opt("--kind", "Entity kind filter.");
+    var findName = Opt("--name", "Name substring filter.");
+    var find = new Command("find", "Find entities by kind and/or name.");
+    find.Arguments.Add(findPath);
+    find.Options.Add(findKind);
+    find.Options.Add(findName);
+    find.Options.Add(jsonOption);
+    find.SetAction(parse => CadCliApp.Find(parse.GetValue(findPath)!, parse.GetValue(findKind), parse.GetValue(findName), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(find);
+
+    var boundsPath = Arg("path", "Path to a .cadjson file.");
+    var boundsName = Opt("--name", "Optional solid name.");
+    var bounds = new Command("bounds", "Measure the document or one named solid.");
+    bounds.Arguments.Add(boundsPath);
+    bounds.Options.Add(boundsName);
+    bounds.Options.Add(jsonOption);
+    bounds.SetAction(parse => CadCliApp.Bounds(parse.GetValue(boundsPath)!, parse.GetValue(boundsName), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(bounds);
+
+    var facesPath = Arg("path", "Path to a .cadjson file.");
+    var facesName = ReqOpt("--name", "Solid name.");
+    var faces = new Command("faces", "List named faces on a solid.");
+    faces.Arguments.Add(facesPath);
+    faces.Options.Add(facesName);
+    faces.Options.Add(jsonOption);
+    faces.SetAction(parse => CadCliApp.Faces(parse.GetValue(facesPath)!, parse.GetValue(facesName)!, parse.GetValue(jsonOption)));
+    root.Subcommands.Add(faces);
+
+    var treePath = Arg("path", "Path to a .cadjson file.");
+    var tree = new Command("tree", "List root solids an edit command can select.");
+    tree.Arguments.Add(treePath);
+    tree.Options.Add(jsonOption);
+    tree.SetAction(parse => CadCliApp.Tree(parse.GetValue(treePath)!, parse.GetValue(jsonOption)));
+    root.Subcommands.Add(tree);
+}
+
+static void AddModel(RootCommand root, Option<bool> jsonOption)
+{
+    var file = Arg("file", "Existing or new .cadjson path.");
+    var output = Opt("--out", "Optional output path. Defaults to the input file.");
+    var name = ReqOpt("--name", "Root solid name.");
+
+    var addShape = Arg("shape", "box, cylinder, sphere, cone, wedge, tube, or pyramid.");
+    var add = new Command("add", "Add a primitive solid.");
+    var addWidth = Num("--width");
+    var addDepth = Num("--depth");
+    var addHeight = Num("--height");
+    var addDiameter = Num("--diameter");
+    var addOuter = Num("--outer");
+    var addInner = Num("--inner");
+    var addX = Num("--x");
+    var addY = Num("--y");
+    var addZ = Num("--z");
+    var addRgb = Opt("--rgb", "Color r,g,b in 0-1.");
+    add.Arguments.Add(file);
+    add.Arguments.Add(addShape);
+    add.Options.Add(name);
+    add.Options.Add(addWidth);
+    add.Options.Add(addDepth);
+    add.Options.Add(addHeight);
+    add.Options.Add(addDiameter);
+    add.Options.Add(addOuter);
+    add.Options.Add(addInner);
+    add.Options.Add(addX);
+    add.Options.Add(addY);
+    add.Options.Add(addZ);
+    add.Options.Add(addRgb);
+    add.Options.Add(output);
+    add.Options.Add(jsonOption);
+    add.SetAction(parse => CadCliModel.Add(
+        parse.GetValue(file)!,
+        parse.GetValue(addShape)!,
+        parse.GetValue(name)!,
+        parse.GetValue(addWidth),
+        parse.GetValue(addDepth),
+        parse.GetValue(addHeight),
+        parse.GetValue(addDiameter),
+        parse.GetValue(addOuter),
+        parse.GetValue(addInner),
+        parse.GetValue(addX),
+        parse.GetValue(addY),
+        parse.GetValue(addZ),
+        parse.GetValue(addRgb),
+        parse.GetValue(output),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(add);
+
+    var holeFile = Arg("file", "Path to a .cadjson file.");
+    var holeName = ReqOpt("--name", "Root solid name.");
+    var holeFace = ReqOpt("--face", "Face name.");
+    var holeDiameter = ReqNum("--diameter");
+    var holeDepth = Num("--depth");
+    var holeDx = Num("--dx");
+    var holeDy = Num("--dy");
+    var holeDeg = Num("--degrees");
+    var holeOut = Opt("--out", "Optional output path.");
+    var hole = new Command("hole", "Cut a circular hole on a named face.");
+    hole.Arguments.Add(holeFile);
+    hole.Options.Add(holeName);
+    hole.Options.Add(holeFace);
+    hole.Options.Add(holeDiameter);
+    hole.Options.Add(holeDepth);
+    hole.Options.Add(holeDx);
+    hole.Options.Add(holeDy);
+    hole.Options.Add(holeDeg);
+    hole.Options.Add(holeOut);
+    hole.Options.Add(jsonOption);
+    hole.SetAction(parse => CadCliModel.Hole(
+        parse.GetValue(holeFile)!,
+        parse.GetValue(holeName)!,
+        parse.GetValue(holeFace)!,
+        parse.GetValue(holeDiameter)!.Value,
+        parse.GetValue(holeDepth),
+        parse.GetValue(holeDx) ?? 0f,
+        parse.GetValue(holeDy) ?? 0f,
+        parse.GetValue(holeDeg),
+        parse.GetValue(holeOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(hole);
+
+    var exFile = Arg("file", "Path to a .cadjson file.");
+    var exName = ReqOpt("--name", "Root solid name.");
+    var exFace = ReqOpt("--face", "Face name.");
+    var exSketch = ReqOpt("--sketch", "rect, circle, slot, ellipse, or polygon.");
+    var extrude = new Command("extrude", "Extrude or cut a sketch on a named face.");
+    var exWidth = Num("--width");
+    var exHeight = Num("--height");
+    var exDiameter = Num("--diameter");
+    var exLength = Num("--length");
+    var exPoints = Opt("--points", "Polygon points x,y;x,y;x,y.");
+    var exAmount = Num("--amount");
+    var exThrough = new Option<bool>("--through") { Description = "Cut through the host." };
+    var exCut = new Option<bool>("--cut") { Description = "Subtract the extrusion instead of joining it." };
+    var exDx = Num("--dx");
+    var exDy = Num("--dy");
+    var exDeg = Num("--degrees");
+    var exOut = Opt("--out", "Optional output path.");
+    extrude.Arguments.Add(exFile);
+    extrude.Options.Add(exName);
+    extrude.Options.Add(exFace);
+    extrude.Options.Add(exSketch);
+    extrude.Options.Add(exWidth);
+    extrude.Options.Add(exHeight);
+    extrude.Options.Add(exDiameter);
+    extrude.Options.Add(exLength);
+    extrude.Options.Add(exPoints);
+    extrude.Options.Add(exAmount);
+    extrude.Options.Add(exThrough);
+    extrude.Options.Add(exCut);
+    extrude.Options.Add(exDx);
+    extrude.Options.Add(exDy);
+    extrude.Options.Add(exDeg);
+    extrude.Options.Add(exOut);
+    extrude.Options.Add(jsonOption);
+    extrude.SetAction(parse => CadCliModel.Extrude(
+        parse.GetValue(exFile)!,
+        parse.GetValue(exName)!,
+        parse.GetValue(exFace)!,
+        parse.GetValue(exSketch)!,
+        parse.GetValue(exWidth),
+        parse.GetValue(exHeight),
+        parse.GetValue(exDiameter),
+        parse.GetValue(exLength),
+        parse.GetValue(exPoints),
+        parse.GetValue(exAmount),
+        parse.GetValue(exThrough),
+        parse.GetValue(exCut),
+        parse.GetValue(exDx) ?? 0f,
+        parse.GetValue(exDy) ?? 0f,
+        parse.GetValue(exDeg),
+        parse.GetValue(exOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(extrude);
+
+    AddBoolean(root, jsonOption, "cut", "Subtract --with from --name.", CadBooleanOp.Subtract);
+    AddBoolean(root, jsonOption, "union", "Union --name with --with.", CadBooleanOp.Union);
+    AddBoolean(root, jsonOption, "intersect", "Intersect --name with --with.", CadBooleanOp.Intersect);
+
+    var placeFile = Arg("file", "Path to a .cadjson file.");
+    var place = new Command("place", "Sit a named solid on another solid's face.");
+    var placeName = ReqOpt("--name", "Part to move.");
+    var placeOn = ReqOpt("--on", "Host solid.");
+    var placeFace = ReqOpt("--face", "Host face.");
+    var placeDx = Num("--dx");
+    var placeDy = Num("--dy");
+    var placeDeg = Num("--degrees");
+    var placeOut = Opt("--out", "Optional output path.");
+    place.Arguments.Add(placeFile);
+    place.Options.Add(placeName);
+    place.Options.Add(placeOn);
+    place.Options.Add(placeFace);
+    place.Options.Add(placeDx);
+    place.Options.Add(placeDy);
+    place.Options.Add(placeDeg);
+    place.Options.Add(placeOut);
+    place.Options.Add(jsonOption);
+    place.SetAction(parse => CadCliModel.Place(
+        parse.GetValue(placeFile)!,
+        parse.GetValue(placeName)!,
+        parse.GetValue(placeOn)!,
+        parse.GetValue(placeFace)!,
+        parse.GetValue(placeDx) ?? 0f,
+        parse.GetValue(placeDy) ?? 0f,
+        parse.GetValue(placeDeg),
+        parse.GetValue(placeOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(place);
+
+    var weldFile = Arg("file", "Path to a .cadjson file.");
+    var weldNames = ReqOpt("--names", "Comma-separated root names.");
+    var weldOut = Opt("--out", "Optional output path.");
+    var weld = new Command("weld", "Union touching named solids.");
+    weld.Arguments.Add(weldFile);
+    weld.Options.Add(weldNames);
+    weld.Options.Add(weldOut);
+    weld.Options.Add(jsonOption);
+    weld.SetAction(parse => CadCliModel.Weld(parse.GetValue(weldFile)!, parse.GetValue(weldNames)!, parse.GetValue(weldOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(weld);
+
+    var moveFile = Arg("file", "Path to a .cadjson file.");
+    var move = new Command("move", "Translate a named solid.");
+    var moveName = ReqOpt("--name", "Root solid name.");
+    var moveX = Num("--x");
+    var moveY = Num("--y");
+    var moveZ = Num("--z");
+    var moveOut = Opt("--out", "Optional output path.");
+    move.Arguments.Add(moveFile);
+    move.Options.Add(moveName);
+    move.Options.Add(moveX);
+    move.Options.Add(moveY);
+    move.Options.Add(moveZ);
+    move.Options.Add(moveOut);
+    move.Options.Add(jsonOption);
+    move.SetAction(parse => CadCliModel.Move(
+        parse.GetValue(moveFile)!,
+        parse.GetValue(moveName)!,
+        parse.GetValue(moveX) ?? 0f,
+        parse.GetValue(moveY) ?? 0f,
+        parse.GetValue(moveZ) ?? 0f,
+        parse.GetValue(moveOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(move);
+
+    var rotFile = Arg("file", "Path to a .cadjson file.");
+    var rot = new Command("rotate", "Rotate a named solid around its bounds center.");
+    var rotName = ReqOpt("--name", "Root solid name.");
+    var rotAxis = ReqOpt("--axis", "x, y, z, -x, -y, or -z.");
+    var rotDeg = ReqNum("--degrees");
+    var rotOut = Opt("--out", "Optional output path.");
+    rot.Arguments.Add(rotFile);
+    rot.Options.Add(rotName);
+    rot.Options.Add(rotAxis);
+    rot.Options.Add(rotDeg);
+    rot.Options.Add(rotOut);
+    rot.Options.Add(jsonOption);
+    rot.SetAction(parse => CadCliModel.Rotate(
+        parse.GetValue(rotFile)!,
+        parse.GetValue(rotName)!,
+        parse.GetValue(rotAxis)!,
+        parse.GetValue(rotDeg)!.Value,
+        parse.GetValue(rotOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(rot);
+
+    var mirFile = Arg("file", "Path to a .cadjson file.");
+    var mir = new Command("mirror", "Mirror a named solid.");
+    var mirName = ReqOpt("--name", "Root solid name.");
+    var mirPlane = Opt("--plane", "yz, xz, or yx. Default yz.");
+    var mirOut = Opt("--out", "Optional output path.");
+    mir.Arguments.Add(mirFile);
+    mir.Options.Add(mirName);
+    mir.Options.Add(mirPlane);
+    mir.Options.Add(mirOut);
+    mir.Options.Add(jsonOption);
+    mir.SetAction(parse => CadCliModel.Mirror(
+        parse.GetValue(mirFile)!,
+        parse.GetValue(mirName)!,
+        parse.GetValue(mirPlane) ?? "yz",
+        parse.GetValue(mirOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(mir);
+
+    var renFile = Arg("file", "Path to a .cadjson file.");
+    var ren = new Command("rename", "Rename a root solid.");
+    var renName = ReqOpt("--name", "Current name.");
+    var renTo = ReqOpt("--to", "New name.");
+    var renOut = Opt("--out", "Optional output path.");
+    ren.Arguments.Add(renFile);
+    ren.Options.Add(renName);
+    ren.Options.Add(renTo);
+    ren.Options.Add(renOut);
+    ren.Options.Add(jsonOption);
+    ren.SetAction(parse => CadCliModel.Rename(parse.GetValue(renFile)!, parse.GetValue(renName)!, parse.GetValue(renTo)!, parse.GetValue(renOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(ren);
+
+    var colFile = Arg("file", "Path to a .cadjson file.");
+    var col = new Command("color", "Set a root solid color.");
+    var colName = ReqOpt("--name", "Root solid name.");
+    var colRgb = ReqOpt("--rgb", "r,g,b in 0-1.");
+    var colOut = Opt("--out", "Optional output path.");
+    col.Arguments.Add(colFile);
+    col.Options.Add(colName);
+    col.Options.Add(colRgb);
+    col.Options.Add(colOut);
+    col.Options.Add(jsonOption);
+    col.SetAction(parse => CadCliModel.Color(parse.GetValue(colFile)!, parse.GetValue(colName)!, parse.GetValue(colRgb)!, parse.GetValue(colOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(col);
+
+    var delFile = Arg("file", "Path to a .cadjson file.");
+    var del = new Command("delete", "Remove a root solid.");
+    var delName = ReqOpt("--name", "Root solid name.");
+    var delOut = Opt("--out", "Optional output path.");
+    del.Arguments.Add(delFile);
+    del.Options.Add(delName);
+    del.Options.Add(delOut);
+    del.Options.Add(jsonOption);
+    del.SetAction(parse => CadCliModel.Delete(parse.GetValue(delFile)!, parse.GetValue(delName)!, parse.GetValue(delOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(del);
+
+    var applyFile = Arg("file", "Existing or new .cadjson path.");
+    var applyOps = ReqOpt("--ops", "JSON array of modeling operations.");
+    var applyOut = Opt("--out", "Optional output path.");
+    var apply = new Command("apply", "Run a JSON array of modeling operations.");
+    apply.Arguments.Add(applyFile);
+    apply.Options.Add(applyOps);
+    apply.Options.Add(applyOut);
+    apply.Options.Add(jsonOption);
+    apply.SetAction(parse => CadCliApply.Apply(parse.GetValue(applyFile)!, parse.GetValue(applyOps)!, parse.GetValue(applyOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(apply);
+}
+
+static void AddBoolean(RootCommand root, Option<bool> jsonOption, string verb, string description, CadBooleanOp op)
+{
+    var file = Arg("file", "Path to a .cadjson file.");
+    var name = ReqOpt("--name", "Target solid.");
+    var with = ReqOpt("--with", "Other solid.");
+    var output = Opt("--out", "Optional output path.");
+    var command = new Command(verb, description);
+    command.Arguments.Add(file);
+    command.Options.Add(name);
+    command.Options.Add(with);
+    command.Options.Add(output);
+    command.Options.Add(jsonOption);
+    command.SetAction(parse => CadCliModel.Boolean(
+        parse.GetValue(file)!,
+        parse.GetValue(name)!,
+        parse.GetValue(with)!,
+        op,
+        parse.GetValue(output),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(command);
+}
+
+static void AddExport(RootCommand root, Option<bool> jsonOption)
+{
+    var exportPath = Arg("path", "Path to a .cadjson file.");
+    var export = new Command("export", "Export scene, phys, STL, PNG, SVG, and/or a contact sheet.");
+    var exportScene = Opt("--scene", "Output .nov3djson path.");
+    var exportPhys = Opt("--phys", "Output .cadphys.json path.");
+    var exportStl = Opt("--stl", "Output STL path.");
+    var exportPng = Opt("--png", "Output PNG preview path.");
+    var exportSvg = Opt("--svg", "Output SVG preview path.");
+    var exportSnapshot = Opt("--snapshot", "Output four-view PNG contact sheet.");
+    var exportName = Opt("--name", "Optional solid to preview or write as STL.");
+    var exportOrbit = Num("--orbit");
+    var exportElev = Num("--elevation");
+    var exportAim = Opt("--aim", "Camera aim x,y,z.");
+    var exportDistance = Num("--distance");
+    var exportSize = Opt("--size", "Preview size WIDTHxHEIGHT.");
+    export.Arguments.Add(exportPath);
+    export.Options.Add(exportScene);
+    export.Options.Add(exportPhys);
+    export.Options.Add(exportStl);
+    export.Options.Add(exportPng);
+    export.Options.Add(exportSvg);
+    export.Options.Add(exportSnapshot);
+    export.Options.Add(exportName);
+    export.Options.Add(exportOrbit);
+    export.Options.Add(exportElev);
+    export.Options.Add(exportAim);
+    export.Options.Add(exportDistance);
+    export.Options.Add(exportSize);
+    export.Options.Add(jsonOption);
+    export.SetAction(parse => CadCliApp.Export(
+        parse.GetValue(exportPath)!,
+        parse.GetValue(exportScene),
+        parse.GetValue(exportPhys),
+        parse.GetValue(exportStl),
+        parse.GetValue(exportPng),
+        parse.GetValue(exportSvg),
+        parse.GetValue(exportSnapshot),
+        parse.GetValue(exportName),
+        parse.GetValue(exportOrbit),
+        parse.GetValue(exportElev),
+        parse.GetValue(exportAim),
+        parse.GetValue(exportDistance),
+        parse.GetValue(exportSize),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(export);
+
+    var drawPath = Arg("path", "Path to a .cadjson file.");
+    var drawOut = ReqOpt("--out", "Output SVG path.");
+    var drawViews = Opt("--views", "Comma-separated views: front,back,left,right,top,bottom.");
+    var drawTitle = Opt("--title", "Drawing title.");
+    var drawName = Opt("--name", "Optional solid to draw.");
+    var draw = new Command("draw", "Write an orthographic technical drawing SVG.");
+    draw.Arguments.Add(drawPath);
+    draw.Options.Add(drawOut);
+    draw.Options.Add(drawViews);
+    draw.Options.Add(drawTitle);
+    draw.Options.Add(drawName);
+    draw.Options.Add(jsonOption);
+    draw.SetAction(parse => CadCliDraw.Draw(
+        parse.GetValue(drawPath)!,
+        parse.GetValue(drawOut)!,
+        parse.GetValue(drawViews),
+        parse.GetValue(drawTitle),
+        parse.GetValue(drawName),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(draw);
+
+    var bpPath = Arg("path", "Path to a .cadjson file.");
+    var bpOut = ReqOpt("--out-dir", "Blueprint output directory.");
+    var bpContext = Opt("--context", "Blueprint context, for example house or spaceship.");
+    var blueprint = new Command("blueprint", "Export CadBlueprint JSON, HTML, SVG, and PDF sheets.");
+    blueprint.Arguments.Add(bpPath);
+    blueprint.Options.Add(bpOut);
+    blueprint.Options.Add(bpContext);
+    blueprint.Options.Add(jsonOption);
+    blueprint.SetAction(parse => CadCliBlueprint.Export(
+        parse.GetValue(bpPath)!,
+        parse.GetValue(bpOut)!,
+        parse.GetValue(bpContext),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(blueprint);
+}
+
+static void AddRun(RootCommand root)
+{
+    var run = new Command("run", "Run a C# file-based CAD script whose Build path writes --out.");
+    var scriptArg = Arg("script", "Path to a .cs file-based app.");
+    var runOut = ReqOpt("--out", "Output .cadjson path.");
+    var runStl = Opt("--stl", "Optional STL path.");
+    var runScene = Opt("--scene", "Optional .nov3djson path.");
+    var runPhys = Opt("--phys", "Optional .cadphys.json path.");
+    var runPng = Opt("--png", "Optional PNG preview path.");
+    var runSvg = Opt("--svg", "Optional SVG preview path.");
+    var runSnapshot = Opt("--snapshot", "Optional four-view PNG contact sheet.");
+    run.Arguments.Add(scriptArg);
+    run.Options.Add(runOut);
+    run.Options.Add(runStl);
+    run.Options.Add(runScene);
+    run.Options.Add(runPhys);
+    run.Options.Add(runPng);
+    run.Options.Add(runSvg);
+    run.Options.Add(runSnapshot);
+    run.SetAction(parse => CadCliApp.Run(
+        parse.GetValue(scriptArg)!,
+        parse.GetValue(runOut)!,
+        parse.GetValue(runStl),
+        parse.GetValue(runScene),
+        parse.GetValue(runPhys),
+        parse.GetValue(runPng),
+        parse.GetValue(runSvg),
+        parse.GetValue(runSnapshot)));
+    root.Subcommands.Add(run);
+}
+
+static Command Cmd(string name, string description, Option<bool> jsonOption, Func<ParseResult, int> action)
+{
+    var command = new Command(name, description);
+    command.Options.Add(jsonOption);
+    command.SetAction(action);
+    return command;
+}
+
+static Argument<string> Arg(string name, string description) => new(name) { Description = description };
+
+static Option<string?> Opt(string name, string description) => new(name) { Description = description };
+
+static Option<string> ReqOpt(string name, string description) => new(name) { Description = description, Required = true };
+
+static Option<float?> Num(string name) => new(name);
+
+static Option<float?> ReqNum(string name) => new(name) { Required = true };

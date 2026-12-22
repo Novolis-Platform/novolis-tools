@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <PackageId>Novolis.Cad.Cli</PackageId>
-    <Description>dotnet tool novolis-cad — run fluent CAD scripts and describe/export .cadjson documents.</Description>
+    <Description>dotnet tool novolis-cad — conversational CAD modeling, inspect, edit, import, export, and technical drawings over .cadjson.</Description>
     <IsPackable>true</IsPackable>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>novolis-cad</ToolCommandName>
@@ -14,8 +14,11 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="Novolis.Cad.Cli.Unit" />
     <LibraryReference Include="Novolis.Cad.Query" />
     <LibraryReference Include="Novolis.Cad.Primitives" />
+    <LibraryReference Include="Novolis.Cad.Dxf" />
+    <LibraryReference Include="Novolis.Cad.Blueprint" />
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 </Project>

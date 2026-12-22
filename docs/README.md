@@ -9,6 +9,7 @@ Published docs: [https://novolis-platform.github.io/.github/novolis-tools/](http
 | Doc | What it covers |
 | --- | --- |
 | [getting-started.md](getting-started.md) | Install, restore from GitHub Packages, first use |
+| [cad-cli.md](cad-cli.md) | `novolis-cad` conversational modeling, import, export, and drawings |
 | [design.md](design.md) | Goals, layer placement, non-goals |
 | [release.md](release.md) | CalVer publish and package list |
 
@@ -31,6 +32,7 @@ Published docs: [https://novolis-platform.github.io/.github/novolis-tools/](http
 | `Novolis.Tools.Sqlite` |
 | `Novolis.Tools.Sqlite.Cli` |
 | `Novolis.Tools.SystemMetrics.Cli` |
+| `Novolis.Cad.Cli` |
 
 ## More
 

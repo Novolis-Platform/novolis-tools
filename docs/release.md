@@ -26,3 +26,4 @@ Consumer float for packages in this repo: **`2027.0.*`**.
 | `Novolis.Tools.LiteDb.Cli` | `dotnet tool` (`novolis-litedb`) |
 | `Novolis.Tools.NetworkPath.Cli` | `dotnet tool` (`novolis-network-path`) |
 | `Novolis.Tools.SystemMetrics.Cli` | `dotnet tool` (`novolis-system-metrics`) |
+| `Novolis.Cad.Cli` | `dotnet tool` (`novolis-cad`) |
