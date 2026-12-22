@@ -17,6 +17,13 @@ public sealed class CadCliModelTests
             await Assert.That(CadCliModel.Hole(cad, "plate", "top", 0.008f, null, 0f, 0f, null, null, json: true)).IsEqualTo(0);
             var describe = CadQuery.Describe(CadQuery.Load(cad));
             await Assert.That(describe).Contains("Hole=1");
+            await Assert.That(CadCliApp.Find(cad, "Hole", "plate", json: true)).IsEqualTo(0);
+            await Assert.That(CadCliApp.Validate(cad, json: true)).IsEqualTo(0);
+            var opened = CadSession.Open(cad);
+            await Assert.That(opened.RootNames()).Contains("plate");
+            var report = opened.Validate();
+            await Assert.That(report.ColliderCount).IsEqualTo(1);
+            await Assert.That(report.Issues.Any(issue => issue.Code == "openMesh")).IsFalse();
 
             var drawing = Path.Combine(dir, "plate.svg");
             await Assert.That(CadCliDraw.Draw(cad, drawing, "front,top", "plate", "plate", json: false)).IsEqualTo(0);
@@ -24,6 +31,18 @@ public sealed class CadCliModelTests
             await Assert.That(svg).Contains("<svg");
             await Assert.That(svg).Contains("front");
             await Assert.That(svg).Contains("<line");
+
+            var stl = Path.Combine(dir, "plate.stl");
+            var png = Path.Combine(dir, "plate.png");
+            await Assert.That(CadCliApp.Export(cad, scene: null, phys: null, stl, png, svg: drawing, snapshot: null, name: "plate", orbit: null, elevation: null, aim: null, distance: null, size: null, json: true)).IsEqualTo(0);
+            await Assert.That(File.ReadAllText(stl)).Contains("facet normal");
+            await Assert.That(File.ReadAllBytes(png)[..8]).IsEquivalentTo(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+
+            await Assert.That(CadCliModel.Hole(cad, "plate", "top", 0.005f, null, 0.020f, 0.010f, null, null, json: true)).IsEqualTo(0);
+            var twice = CadSession.Open(cad);
+            await Assert.That(twice.RootNames()).Contains("plate");
+            await Assert.That(twice.Document.Entities.Count(e => e.Kind == "hole")).IsEqualTo(2);
+            await Assert.That(CadCliApp.Validate(cad, json: true)).IsEqualTo(0);
 
             var ops = Path.Combine(dir, "ops.json");
             await File.WriteAllTextAsync(ops, """
