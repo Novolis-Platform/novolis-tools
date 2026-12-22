@@ -55,6 +55,15 @@ public sealed class CadCliModelTests
             var session = CadSession.Open(cad);
             await Assert.That(session.RootNames()).Contains("plate");
             await Assert.That(session.RootNames()).Contains("pin");
+
+            await Assert.That(CadCliModel.Mannequin(cad, "Pilot", "stand", 1.8f, 0.2f, 0f, 0f, 0f, null, null, json: true)).IsEqualTo(0);
+            await Assert.That(CadCliModel.Pose(cad, "Pilot", "sit", "leftKnee=200", null, json: true)).IsEqualTo(0);
+            var posed = CadSession.Open(cad);
+            var pilot = posed.Rig("Pilot").Entity;
+            await Assert.That(pilot.Kind).IsEqualTo("mannequin");
+            await Assert.That(pilot.Mode).IsEqualTo("sit");
+            await Assert.That(pilot.Joints!["leftKnee"]).IsEqualTo(140f);
+            await Assert.That(posed.Validate().ColliderCount).IsEqualTo(2);
         }
         finally
         {

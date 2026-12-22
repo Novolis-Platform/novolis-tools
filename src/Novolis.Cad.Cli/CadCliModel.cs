@@ -1,3 +1,4 @@
+using Novolis.Cad.Primitives;
 using Novolis.Cad.Query;
 using Novolis.Cad.Query.Bodies;
 
@@ -178,6 +179,49 @@ internal static class CadCliModel
         {
             var session = CadSession.Open(file);
             session.Material(name, material);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Mannequin(
+        string file,
+        string name,
+        string? pose,
+        float? height,
+        float? x,
+        float? y,
+        float? z,
+        float? yaw,
+        string? express,
+        string? output,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadCliHost.OpenOrCreate(file, createIfMissing: true);
+        if (!CadMannequinPoseNames.TryParse(pose ?? "stand", out var parsed))
+            throw new ArgumentException("Pose must be stand, sit, crouch, or reach.");
+        var rig = session.Document.Entities.Any(entity =>
+            string.Equals(entity.Name, name, StringComparison.OrdinalIgnoreCase) && entity.IsMannequin())
+            ? session.Rig(name)
+            : session.Mannequin(name, parsed, height ?? CadMannequin.DefaultHeightMeters, x ?? 0f, y ?? 0f, z ?? 0f, yaw ?? 0f);
+        if (pose is not null)
+            rig.Pose(parsed);
+        if (height is { } stature)
+            rig.Height(stature);
+        if (x is not null || y is not null || z is not null || yaw is not null)
+            rig.Place(x ?? 0f, y ?? 0f, z ?? 0f, yaw ?? 0f);
+        if (!string.IsNullOrWhiteSpace(express))
+            rig.Express(express);
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+    });
+
+    public static int Pose(string file, string name, string pose, string? express, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            if (!CadMannequinPoseNames.TryParse(pose, out var parsed))
+                throw new ArgumentException("Pose must be stand, sit, crouch, or reach.");
+            var rig = session.Pose(name, parsed);
+            if (!string.IsNullOrWhiteSpace(express))
+                rig.Express(express);
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 

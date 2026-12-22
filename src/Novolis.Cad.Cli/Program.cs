@@ -255,6 +255,63 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(jsonOption)));
     root.Subcommands.Add(hole);
 
+    var manFile = Arg("file", "Existing or new .cadjson path.");
+    var manName = ReqOpt("--name", "Mannequin name.");
+    var manPose = Opt("--pose", "stand, sit, crouch, or reach.");
+    var manHeight = Num("--height");
+    var manX = Num("--x");
+    var manY = Num("--y");
+    var manZ = Num("--z");
+    var manYaw = Num("--yaw");
+    var manExpress = Opt("--express", "Rigging expression, e.g. sit; leftKnee=95.");
+    var manOut = Opt("--out", "Optional output path.");
+    var mannequin = new Command("mannequin", "Insert or update a painter mannequin reference.");
+    mannequin.Arguments.Add(manFile);
+    mannequin.Options.Add(manName);
+    mannequin.Options.Add(manPose);
+    mannequin.Options.Add(manHeight);
+    mannequin.Options.Add(manX);
+    mannequin.Options.Add(manY);
+    mannequin.Options.Add(manZ);
+    mannequin.Options.Add(manYaw);
+    mannequin.Options.Add(manExpress);
+    mannequin.Options.Add(manOut);
+    mannequin.Options.Add(jsonOption);
+    mannequin.SetAction(parse => CadCliModel.Mannequin(
+        parse.GetValue(manFile)!,
+        parse.GetValue(manName)!,
+        parse.GetValue(manPose),
+        parse.GetValue(manHeight),
+        parse.GetValue(manX),
+        parse.GetValue(manY),
+        parse.GetValue(manZ),
+        parse.GetValue(manYaw),
+        parse.GetValue(manExpress),
+        parse.GetValue(manOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(mannequin);
+
+    var poseFile = Arg("file", "Path to a .cadjson file.");
+    var poseName = ReqOpt("--name", "Mannequin name.");
+    var poseValue = ReqOpt("--pose", "stand, sit, crouch, or reach.");
+    var poseExpress = Opt("--express", "Optional joint expression after the pose.");
+    var poseOut = Opt("--out", "Optional output path.");
+    var pose = new Command("pose", "Set a mannequin pose.");
+    pose.Arguments.Add(poseFile);
+    pose.Options.Add(poseName);
+    pose.Options.Add(poseValue);
+    pose.Options.Add(poseExpress);
+    pose.Options.Add(poseOut);
+    pose.Options.Add(jsonOption);
+    pose.SetAction(parse => CadCliModel.Pose(
+        parse.GetValue(poseFile)!,
+        parse.GetValue(poseName)!,
+        parse.GetValue(poseValue)!,
+        parse.GetValue(poseExpress),
+        parse.GetValue(poseOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(pose);
+
     var exFile = Arg("file", "Path to a .cadjson file.");
     var exName = ReqOpt("--name", "Root solid name.");
     var exFace = ReqOpt("--face", "Face name.");

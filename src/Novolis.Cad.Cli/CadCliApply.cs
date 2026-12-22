@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Novolis.Cad.Primitives;
 using Novolis.Cad.Query;
 
 namespace Novolis.Cad.Cli;
@@ -41,6 +42,30 @@ internal static class CadCliApply
                 if (Num(op, "x") is not null || Num(op, "y") is not null || Num(op, "z") is not null)
                     body = body.Move(Num(op, "x") ?? 0f, Num(op, "y") ?? 0f, Num(op, "z") ?? 0f);
                 session.Add(body, name);
+                return name;
+            }
+            case "mannequin":
+            {
+                var name = Req(op, "name");
+                if (!CadMannequinPoseNames.TryParse(Str(op, "pose") ?? "stand", out var pose))
+                    throw new ArgumentException("Pose must be stand, sit, crouch, or reach.");
+                var exists = session.Document.Entities.Any(entity =>
+                    string.Equals(entity.Name, name, StringComparison.OrdinalIgnoreCase) && entity.IsMannequin());
+                var rig = exists
+                    ? session.Rig(name).Pose(pose)
+                    : session.Mannequin(name, pose, Num(op, "height") ?? CadMannequin.DefaultHeightMeters, Num(op, "x") ?? 0f, Num(op, "y") ?? 0f, Num(op, "z") ?? 0f, Num(op, "yaw") ?? 0f);
+                if (Str(op, "express") is { } express)
+                    rig.Express(express);
+                return name;
+            }
+            case "pose":
+            {
+                var name = Req(op, "name");
+                if (!CadMannequinPoseNames.TryParse(Req(op, "pose"), out var pose))
+                    throw new ArgumentException("Pose must be stand, sit, crouch, or reach.");
+                var rig = session.Pose(name, pose);
+                if (Str(op, "express") is { } express)
+                    rig.Express(express);
                 return name;
             }
             case "hole":

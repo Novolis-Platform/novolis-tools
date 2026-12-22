@@ -59,6 +59,8 @@ internal static class CadCliCatalog
         new("tree", "List root solids an edit command can select."),
         new("add", "Add a primitive: box, cylinder, sphere, cone, wedge, tube, pyramid."),
         new("hole", "Cut a circular hole on a named face."),
+        new("mannequin", "Insert or update a 1.80 m painter mannequin reference."),
+        new("pose", "Set a mannequin pose and optional joint expression."),
         new("extrude", "Extrude or cut a sketch on a named face."),
         new("cut", "Subtract one named solid from another."),
         new("union", "Union two named solids."),
