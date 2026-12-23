@@ -57,6 +57,14 @@ novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 
 Import accepts `.cadjson`, `.dxf`, `.stl`, `.obj`, `.step`, and `.stp`. A DXF floor plan becomes walls, spaces, and openings. STL, OBJ, and STEP become mesh solids. When `--out` already exists as `.cadjson`, a mesh import adds the mesh to that document. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf`.
 
+A self-contained unit stays a separate `.cadjson` while you author it. `insert` places that file by relative path. `resolve` copies it into the parent as ordinary entities. `import --merge` copies immediately. The published file is one `.cadjson`.
+
+```powershell
+novolis-cad insert D:\parts\cabin.cadjson --from D:\parts\units\stall.cadjson --name stall --at 1.2,0,0.4 --yaw 90 --json
+novolis-cad resolve D:\parts\cabin.cadjson --json
+novolis-cad import D:\parts\units\stall.cadjson --out D:\parts\cabin.cadjson --merge --name stall --json
+```
+
 ## Model and adjust
 
 Add a primitive. The file is created when it does not exist.

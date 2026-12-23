@@ -95,6 +95,9 @@ novolis-cad import D:\parts\scan.stl --out D:\parts\scan.cadjson --name scan --j
 novolis-cad import D:\parts\scan.stl --out D:\parts\bracket.cadjson --name scan --json
 novolis-cad import D:\parts\scan.obj --out D:\parts\scan.cadjson --name scan --json
 novolis-cad import D:\parts\part.step --out D:\parts\part.cadjson --name part --json
+novolis-cad insert D:\parts\cabin.cadjson --from D:\parts\units\stall.cadjson --name stall --at 1.2,0,0.4 --yaw 90 --json
+novolis-cad resolve D:\parts\cabin.cadjson --json
+novolis-cad import D:\parts\units\stall.cadjson --out D:\parts\cabin.cadjson --merge --name stall --at 1.2,0,0.4 --yaw 90 --json
 novolis-cad convert D:\parts\part.step --out D:\parts\part.obj
 novolis-cad convert D:\parts\bracket.cadjson --out D:\parts\bracket.dxf
 novolis-cad describe D:\parts\bracket.cadjson --name plate --json
@@ -109,7 +112,9 @@ novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening 
 
 `new` writes an empty document. `add` also creates the file when it is missing.
 
-`import` of `.cadjson` copies the document to `--out`. `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl`, `.obj`, `.step`, or `.stp` stores mesh solids. When `--out` already exists as `.cadjson`, a mesh import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf` from any import format.
+`import` of `.cadjson` copies the document to `--out`. `import --merge` copies a unit `.cadjson` into `--out` as ordinary entities. `--name` prefixes those names. `--at x,y,z` and `--yaw` degrees place the unit. Nested inserts in the unit resolve first. `insert <parent> --from <unit> --name <name>` stores the relative path and placement without flattening. `resolve` copies every insert into the parent and writes one self-contained `.cadjson`. Scale stays 1.
+
+`import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl`, `.obj`, `.step`, or `.stp` stores mesh solids. When `--out` already exists as `.cadjson`, a mesh import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf` from any import format.
 
 `describe` prints the compact summary. Pass `--name` to include that solid's faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid.
 

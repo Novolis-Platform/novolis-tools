@@ -27,13 +27,59 @@ root.Subcommands.Add(create);
 var importPath = Arg("path", "Source .cadjson, .dxf, .stl, .obj, .step, or .stp.");
 var importOut = ReqOpt("--out", "Output .cadjson path.");
 var importName = Opt("--name", "Document or mesh name.");
-var import = new Command("import", "Import .cadjson, .dxf, .stl, .obj, .step, or .stp. An existing --out .cadjson receives a mesh.");
+var importMerge = new Option<bool>("--merge") { Description = "Copy a .cadjson unit into --out as ordinary entities." };
+var importAt = Opt("--at", "Merge placement x,y,z in meters.");
+var importYaw = new Option<float?>("--yaw") { Description = "Merge yaw in degrees about +Y." };
+var import = new Command("import", "Import .cadjson, .dxf, .stl, .obj, .step, or .stp. An existing --out .cadjson receives a mesh. --merge copies a cadjson unit in raw form.");
 import.Arguments.Add(importPath);
 import.Options.Add(importOut);
 import.Options.Add(importName);
+import.Options.Add(importMerge);
+import.Options.Add(importAt);
+import.Options.Add(importYaw);
 import.Options.Add(jsonOption);
-import.SetAction(parse => CadCliImport.Import(parse.GetValue(importPath)!, parse.GetValue(importOut)!, parse.GetValue(importName), parse.GetValue(jsonOption)));
+import.SetAction(parse => CadCliImport.Import(
+    parse.GetValue(importPath)!,
+    parse.GetValue(importOut)!,
+    parse.GetValue(importName),
+    parse.GetValue(jsonOption),
+    parse.GetValue(importMerge),
+    parse.GetValue(importAt),
+    parse.GetValue(importYaw)));
 root.Subcommands.Add(import);
+
+var insertPath = Arg("path", "Parent .cadjson path.");
+var insertFrom = ReqOpt("--from", "Unit .cadjson path.");
+var insertName = ReqOpt("--name", "Insert name. Resolve prefixes child names with this.");
+var insertAt = Opt("--at", "Placement x,y,z in meters. Default 0,0,0.");
+var insertYaw = new Option<float?>("--yaw") { Description = "Yaw in degrees about +Y." };
+var insertOut = Opt("--out", "Optional output .cadjson path.");
+var insert = new Command("insert", "Place a relative unit file. The parent stays unresolved until resolve.");
+insert.Arguments.Add(insertPath);
+insert.Options.Add(insertFrom);
+insert.Options.Add(insertName);
+insert.Options.Add(insertAt);
+insert.Options.Add(insertYaw);
+insert.Options.Add(insertOut);
+insert.Options.Add(jsonOption);
+insert.SetAction(parse => CadCliInsert.Insert(
+    parse.GetValue(insertPath)!,
+    parse.GetValue(insertFrom)!,
+    parse.GetValue(insertName)!,
+    parse.GetValue(insertAt),
+    parse.GetValue(insertYaw),
+    parse.GetValue(insertOut),
+    parse.GetValue(jsonOption)));
+root.Subcommands.Add(insert);
+
+var resolvePath = Arg("path", "Path to a .cadjson file.");
+var resolveOut = Opt("--out", "Optional output .cadjson path.");
+var resolve = new Command("resolve", "Flatten insert placements into one self-contained .cadjson.");
+resolve.Arguments.Add(resolvePath);
+resolve.Options.Add(resolveOut);
+resolve.Options.Add(jsonOption);
+resolve.SetAction(parse => CadCliInsert.Resolve(parse.GetValue(resolvePath)!, parse.GetValue(resolveOut), parse.GetValue(jsonOption)));
+root.Subcommands.Add(resolve);
 
 var convertPath = Arg("path", "Source .cadjson, .dxf, .stl, .obj, .step, or .stp.");
 var convertOut = ReqOpt("--out", "Output .cadjson, .stl, .obj, .step, .stp, or .dxf.");

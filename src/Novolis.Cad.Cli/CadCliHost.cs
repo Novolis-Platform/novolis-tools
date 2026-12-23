@@ -20,7 +20,7 @@ internal static class CadCliHost
         {
             return action();
         }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IOException or FormatException or JsonException)
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IOException or FormatException or JsonException or InvalidDataException)
         {
             Console.Error.WriteLine(ex.Message);
             return 2;
