@@ -325,7 +325,7 @@ novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STA
 
 `draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the drawn mesh size. `--name` draws one solid. `--space`, `--layer`, and `--tag` keep only the classified entities.
 
-`blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters keep only the classified walls, spaces, and openings. A solid plate can still write diagnostics; the command then exits `2` when the exporter reports failure.
+`blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters keep only the classified walls, spaces, and openings. A solid plate fails with `BP070`, writes no empty sheet, and exits `2`.
 
 ## How to model a new part
 

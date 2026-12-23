@@ -15,6 +15,9 @@ public sealed class CadCliModelTests
             var cad = Path.Combine(dir, "plate.cadjson");
             await Assert.That(CadCliModel.Add(cad, "box", "plate", 0.08f, 0.06f, 0.01f, null, null, null, null, null, null, null, null, json: true)).IsEqualTo(0);
             await Assert.That(CadCliModel.Hole(cad, "plate", "top", 0.008f, null, 0f, 0f, null, null, json: true)).IsEqualTo(0);
+            var sheets = Path.Combine(dir, "plate-sheets");
+            await Assert.That(CadCliBlueprint.Export(cad, sheets, context: null, json: true)).IsEqualTo(2);
+            await Assert.That(Directory.Exists(sheets) && Directory.EnumerateFiles(sheets, "*", SearchOption.AllDirectories).Any()).IsFalse();
             var describe = CadQuery.Describe(CadQuery.Load(cad));
             await Assert.That(describe).Contains("Hole=1");
             await Assert.That(CadCliApp.Find(cad, "Hole", "plate", json: true)).IsEqualTo(0);
@@ -42,6 +45,7 @@ public sealed class CadCliModelTests
             var twice = CadSession.Open(cad);
             await Assert.That(twice.RootNames()).Contains("plate");
             await Assert.That(twice.Document.Entities.Count(e => e.Kind == "hole")).IsEqualTo(2);
+            await Assert.That(twice.Validate().Issues.Any(issue => issue.Code == "openMesh")).IsFalse();
             await Assert.That(CadCliApp.Validate(cad, json: true)).IsEqualTo(0);
 
             var ops = Path.Combine(dir, "ops.json");

@@ -27,7 +27,7 @@ internal static class CadCliBlueprint
             FileStem = Path.GetFileNameWithoutExtension(file),
             ContextOverride = context,
             CadDocumentHref = Path.GetFileName(file),
-            FailOnError = false,
+            FailOnError = true,
         });
         if (json)
         {
