@@ -137,6 +137,38 @@ public static class CadCliApp
         return report.Ok ? 0 : 2;
     });
 
+    public static int CadSpec(string? specPath, string? model, bool json, string? emit, string? output) => CadCliHost.Guard(() =>
+    {
+        if (!string.IsNullOrWhiteSpace(emit))
+        {
+            if (string.IsNullOrWhiteSpace(output))
+                throw new InvalidOperationException("cadspec --emit requires --out.");
+            var spec = Novolis.Cad.Query.CadSpec.EmitFile(emit);
+            Novolis.Cad.Query.CadSpec.Save(spec, output);
+            if (json)
+                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(spec, CadCliHost.Json));
+            else
+                Console.WriteLine("wrote " + Path.GetFullPath(output));
+            return 0;
+        }
+
+        if (string.IsNullOrWhiteSpace(specPath))
+            throw new InvalidOperationException("Missing cadspec path.");
+        var report = Novolis.Cad.Query.CadSpec.CheckFile(specPath, model);
+        if (json)
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(report, CadCliHost.Json));
+        else if (report.Ok)
+            Console.WriteLine($"cadspec pass: {Path.GetFileName(report.Spec)} -> {Path.GetFileName(report.Document)}");
+        else
+        {
+            Console.Error.WriteLine($"cadspec fail: {report.Findings.Count} finding(s)");
+            foreach (var finding in report.Findings)
+                Console.Error.WriteLine("  " + finding);
+        }
+
+        return report.Ok ? 0 : 1;
+    });
+
     public static int Bounds(string path, string? name, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);

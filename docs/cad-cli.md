@@ -106,6 +106,8 @@ novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad measure D:\parts\bracket.cadjson --name plate --fluid freshwater --json
 novolis-cad validate D:\parts\bracket.cadjson --json
+novolis-cad cadspec --emit D:\parts\bracket.cadjson --out D:\parts\bracket.cadspec --json
+novolis-cad cadspec D:\parts\bracket.cadspec --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
 ```
@@ -116,7 +118,7 @@ novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening 
 
 `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl`, `.obj`, `.step`, or `.stp` stores mesh solids. When `--out` already exists as `.cadjson`, a mesh import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf` from any import format.
 
-`describe` prints the compact summary. Pass `--name` to include that solid's faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid.
+`describe` prints the compact summary. Pass `--name` to include that solid's faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid. `cadspec --emit` writes a measured `.cadspec`. `cadspec <file.cadspec>` checks envelopes, levels, spaces, openings, and stations. The spec does not generate geometry.
 
 ### JSON report
 

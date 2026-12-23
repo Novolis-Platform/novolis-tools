@@ -37,6 +37,10 @@ public sealed class CadCliAppTests
                 orbit: null, elevation: null, aim: null, distance: null, size: null, json: false,
                 bom: bom)).IsEqualTo(0);
             await Assert.That(File.ReadAllText(bom)).Contains("volumeM3");
+            var spec = Path.Combine(dir, "plate.cadspec");
+            await Assert.That(CadCliApp.CadSpec(specPath: null, model: null, json: true, emit: cad, output: spec)).IsEqualTo(0);
+            await Assert.That(File.Exists(spec)).IsTrue();
+            await Assert.That(CadCliApp.CadSpec(spec, model: cad, json: true, emit: null, output: null)).IsEqualTo(0);
         }
         finally
         {

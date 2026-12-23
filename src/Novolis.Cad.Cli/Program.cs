@@ -200,6 +200,24 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(validateClass.AllTags)));
     root.Subcommands.Add(validate);
 
+    var cadspecPath = new Argument<string?>("path") { Description = "Path to a .cadspec file.", Arity = ArgumentArity.ZeroOrOne };
+    var cadspecModel = Opt("--model", "Optional .cadjson path. Default is cadspec.document beside the spec.");
+    var cadspecEmit = Opt("--emit", "Write a measured .cadspec from this .cadjson.");
+    var cadspecOut = Opt("--out", "Output .cadspec path for --emit.");
+    var cadspec = new Command("cadspec", "Check a CAD document against a bounds spec, or emit a measured spec.");
+    cadspec.Arguments.Add(cadspecPath);
+    cadspec.Options.Add(cadspecModel);
+    cadspec.Options.Add(cadspecEmit);
+    cadspec.Options.Add(cadspecOut);
+    cadspec.Options.Add(jsonOption);
+    cadspec.SetAction(parse => CadCliApp.CadSpec(
+        parse.GetValue(cadspecPath),
+        parse.GetValue(cadspecModel),
+        parse.GetValue(jsonOption),
+        parse.GetValue(cadspecEmit),
+        parse.GetValue(cadspecOut)));
+    root.Subcommands.Add(cadspec);
+
     var facesPath = Arg("path", "Path to a .cadjson file.");
     var facesName = ReqOpt("--name", "Solid name.");
     var faces = new Command("faces", "List named faces on a solid.");

@@ -25,6 +25,7 @@ internal static class CadCliCatalog
             export = new[] { ".cadjson", ".stl", ".obj", ".step", ".dxf", ".bom.json", ".bom.csv", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf", "cycles png", "software png" },
             convert = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
             document = ".cadjson",
+            bounds = ".cadspec",
             units = "meters",
             up = "+Y",
             ground = "CadPlane.Xz",
@@ -36,6 +37,7 @@ internal static class CadCliCatalog
             Console.WriteLine("import=.cadjson,.dxf,.stl,.obj,.step,.stp");
             Console.WriteLine("export=.cadjson,.stl,.obj,.step,.dxf,.bom.json,.bom.csv,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint,cycles,software");
             Console.WriteLine("convert=.cadjson,.dxf,.stl,.obj,.step,.stp");
+            Console.WriteLine("bounds=.cadspec");
             Console.WriteLine("units=meters up=+Y ground=Xz");
         }
 
@@ -57,6 +59,7 @@ internal static class CadCliCatalog
         new("bounds", "Measure the document or one named solid."),
         new("measure", "Report volume, area, mass, weight, centroid, and buoyancy."),
         new("validate", "Treat remaining solids as colliders and check mesh health and intersections."),
+        new("cadspec", "Check a .cadjson against a .cadspec bounds file, or emit a measured spec."),
         new("faces", "List named faces on a solid."),
         new("tree", "List root solids an edit command can select."),
         new("add", "Add a primitive: box, cylinder, sphere, cone, wedge, tube, pyramid."),

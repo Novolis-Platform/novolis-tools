@@ -52,6 +52,8 @@ novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening 
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad measure D:\parts\bracket.cadjson --name plate --json
 novolis-cad validate D:\parts\bracket.cadjson --json
+novolis-cad cadspec --emit D:\parts\bracket.cadjson --out D:\parts\bracket.cadspec --json
+novolis-cad cadspec D:\parts\bracket.cadspec --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 ```
 
