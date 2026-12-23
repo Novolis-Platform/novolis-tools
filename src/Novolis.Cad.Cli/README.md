@@ -155,11 +155,12 @@ novolis-cad run D:\parts\plate.cs --out D:\parts\plate.cadjson --stl D:\parts\pl
 novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --bom D:\parts\bracket-bom.csv --scene D:\parts\bracket.nov3djson --phys D:\parts\bracket.cadphys.json --png D:\parts\bracket.png --svg D:\parts\bracket.svg --snapshot D:\parts\bracket-sheet.png --orbit 45 --elevation 45 --json
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-stills --preset preview --json
 novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR --layer L0 --views top,front
 novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
 
-Preview cameras default to 45° orbit and 45° elevation. `draw` writes an A3 orthographic sheet with overall size. Views: `front`, `back`, `left`, `right`, `top`, `bottom`. `blueprint` is for documents that already contain walls, spaces, and openings. A solids-only document exits `2`. `select`, `draw`, `export`, and `blueprint` accept `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters.
+Preview cameras default to 45° orbit and 45° elevation. `draw` writes an A3 orthographic sheet with overall size. Views: `front`, `back`, `left`, `right`, `top`, `bottom`. `blueprint` is for documents that already contain walls, spaces, and openings. A solids-only document exits `2`. `render` writes remaining-root stills; default engine is Cycles. `select`, `draw`, `export`, `blueprint`, and `render` accept `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters.
 
 ## How to model a new part
 

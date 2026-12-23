@@ -22,7 +22,7 @@ internal static class CadCliCatalog
         var formats = new
         {
             import = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
-            export = new[] { ".cadjson", ".stl", ".obj", ".step", ".dxf", ".bom.json", ".bom.csv", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf" },
+            export = new[] { ".cadjson", ".stl", ".obj", ".step", ".dxf", ".bom.json", ".bom.csv", ".nov3djson", ".cadphys.json", ".png", ".svg", "drawing.svg", "blueprint html/svg/pdf", "cycles png", "software png" },
             convert = new[] { ".cadjson", ".dxf", ".stl", ".obj", ".step", ".stp" },
             document = ".cadjson",
             units = "meters",
@@ -34,7 +34,7 @@ internal static class CadCliCatalog
         else
         {
             Console.WriteLine("import=.cadjson,.dxf,.stl,.obj,.step,.stp");
-            Console.WriteLine("export=.cadjson,.stl,.obj,.step,.dxf,.bom.json,.bom.csv,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint");
+            Console.WriteLine("export=.cadjson,.stl,.obj,.step,.dxf,.bom.json,.bom.csv,.nov3djson,.cadphys.json,.png,.svg,drawing.svg,blueprint,cycles,software");
             Console.WriteLine("convert=.cadjson,.dxf,.stl,.obj,.step,.stp");
             Console.WriteLine("units=meters up=+Y ground=Xz");
         }
@@ -81,5 +81,6 @@ internal static class CadCliCatalog
         new("export", "Export STL, OBJ, STEP, DXF, BOM, scene, phys, PNG, SVG, and/or a contact sheet."),
         new("draw", "Write an orthographic technical drawing SVG."),
         new("blueprint", "Export CadBlueprint JSON, HTML, SVG, and PDF sheets."),
+        new("render", "Emit software or Cycles stills from remaining CAD roots."),
     ];
 }

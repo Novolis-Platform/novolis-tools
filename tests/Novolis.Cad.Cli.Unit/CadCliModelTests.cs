@@ -201,4 +201,29 @@ public sealed class CadCliModelTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Test]
+    public async Task Render_SoftwareStillsFromHoledPlate()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "novolis-cad-cli-render-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var cad = Path.Combine(dir, "plate.cadjson");
+            await Assert.That(CadCliModel.Add(cad, "box", "plate", 0.08f, 0.06f, 0.01f, null, null, null, null, null, null, null, null, json: true)).IsEqualTo(0);
+            await Assert.That(CadCliModel.Hole(cad, "plate", "top", 0.008f, null, 0f, 0f, null, null, json: true)).IsEqualTo(0);
+            var stills = Path.Combine(dir, "stills");
+            await Assert.That(CadCliRender.Render(cad, stills, "preview", "software", "iso,front,top", "plate", json: true)).IsEqualTo(0);
+            foreach (var name in new[] { "iso", "front", "top" })
+            {
+                var png = Path.Combine(stills, name + ".png");
+                await Assert.That(File.Exists(png)).IsTrue();
+                await Assert.That(File.ReadAllBytes(png)[..8]).IsEquivalentTo(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

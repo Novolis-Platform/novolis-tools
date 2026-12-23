@@ -19,6 +19,7 @@
     <LibraryReference Include="Novolis.Cad.Primitives" />
     <LibraryReference Include="Novolis.Cad.Dxf" />
     <LibraryReference Include="Novolis.Cad.Blueprint" />
+    <LibraryReference Include="Novolis.Cad.Rendering" />
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 </Project>

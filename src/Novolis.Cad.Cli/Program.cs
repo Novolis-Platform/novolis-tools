@@ -724,6 +724,39 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
             parse.GetValue(blueprintClass.ExcludeTags),
             parse.GetValue(blueprintClass.AllTags))));
     root.Subcommands.Add(blueprint);
+
+    var renderPath = Arg("path", "Path to a .cadjson file.");
+    var renderOut = ReqOpt("--out-dir", "Output directory for stills.");
+    var renderPreset = Opt("--preset", "Cycles preset: preview, interactive, standard, cinematic, or hero.");
+    var renderEngine = Opt("--engine", "cycles (default) or software.");
+    var renderViews = Opt("--views", "Comma-separated views: iso,front,back,left,right,top,bottom.");
+    var renderName = Opt("--name", "Optional solid to render.");
+    var render = new Command("render", "Emit software or Cycles stills from remaining CAD roots.");
+    render.Arguments.Add(renderPath);
+    render.Options.Add(renderOut);
+    render.Options.Add(renderPreset);
+    render.Options.Add(renderEngine);
+    render.Options.Add(renderViews);
+    render.Options.Add(renderName);
+    var renderClass = AddClassificationOptions(render);
+    render.Options.Add(jsonOption);
+    render.SetAction(parse => CadCliRender.Render(
+        parse.GetValue(renderPath)!,
+        parse.GetValue(renderOut)!,
+        parse.GetValue(renderPreset),
+        parse.GetValue(renderEngine),
+        parse.GetValue(renderViews),
+        parse.GetValue(renderName),
+        parse.GetValue(jsonOption),
+        CadCliHost.Classification(
+            parse.GetValue(renderClass.Spaces),
+            parse.GetValue(renderClass.Layers),
+            parse.GetValue(renderClass.Tags),
+            parse.GetValue(renderClass.ExcludeSpaces),
+            parse.GetValue(renderClass.ExcludeLayers),
+            parse.GetValue(renderClass.ExcludeTags),
+            parse.GetValue(renderClass.AllTags))));
+    root.Subcommands.Add(render);
 }
 
 static void AddRun(RootCommand root)

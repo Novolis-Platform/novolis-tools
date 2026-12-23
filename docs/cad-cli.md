@@ -322,6 +322,8 @@ novolis-cad export D:\parts\bracket.cadjson --stl D:\parts\bracket.stl --obj D:\
 novolis-cad export D:\parts\bracket.cadjson --name plate --stl D:\parts\plate.stl --png D:\parts\plate.png --size 800x600
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-stills --preset preview --json
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-preview --engine software --views iso,front,top
 novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR --layer L0 --views top,front
 novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
@@ -331,6 +333,8 @@ novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STA
 `draw` writes an A3 orthographic sheet. Default views are `front,right,top`. Other views: `back`, `left`, `bottom`. Each view keeps boundary, crease, and silhouette edges and prints the projected size in meters. The title block prints the drawn mesh size. `--name` draws one solid. `--space`, `--layer`, and `--tag` keep only the classified entities.
 
 `blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters keep only the classified walls, spaces, and openings. A solid plate fails with `BP070`, writes no empty sheet, and exits `2`.
+
+`render` tessellates remaining roots, including holes, welds, and fillets, then writes `iso`, `front`, and `top` stills. Default `--engine cycles` uses Blender 5 and `--preset preview`. `--engine software` writes the same view names with the CAD software raster. `--name` renders one solid. Classification filters apply to both engines.
 
 ## How to model a new part
 
@@ -406,6 +410,7 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `export` | STL, OBJ, STEP, DXF, scene, phys, PNG, SVG, contact sheet |
 | `draw` | Orthographic technical drawing SVG |
 | `blueprint` | Wall / space / opening sheets |
+| `render` | Software or Cycles stills from remaining roots |
 
 `novolis-cad <command> --help` prints the flags for that command.
 
