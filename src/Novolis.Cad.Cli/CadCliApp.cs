@@ -303,12 +303,16 @@ public static class CadCliApp
     public static int Tree(string path, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);
+        var tree = CadQuery.Hierarchy(session.Document);
         if (json)
-            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { roots = session.RootNames() }, CadCliHost.Json));
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(
+                new { tree, roots = session.RootNames() },
+                CadCliHost.Json));
+        }
         else
         {
-            foreach (var root in session.RootNames())
-                Console.WriteLine(root);
+            PrintTree(tree, 0);
         }
 
         return 0;
@@ -437,5 +441,12 @@ public static class CadCliApp
             return;
         args.Add(flag);
         args.Add(Path.GetFullPath(path));
+    }
+
+    private static void PrintTree(Novolis.Cad.Primitives.CadHierarchyNode node, int depth)
+    {
+        Console.WriteLine($"{new string(' ', depth * 2)}{node.Name} [{node.Kind}]");
+        foreach (var child in node.Children)
+            PrintTree(child, depth + 1);
     }
 }
