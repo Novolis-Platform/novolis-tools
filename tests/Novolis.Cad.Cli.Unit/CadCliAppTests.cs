@@ -64,7 +64,7 @@ public sealed class CadCliAppTests
 
             await Assert.That(CadCliApp.Isolate(
                 ship, plinth, "plinth", contains: null, kind: null, property: null, value: null,
-                related: false, spaces: null, layers: null, tags: null, json: true)).IsEqualTo(0);
+                related: false, spaces: null, layers: null, tags: null, local: false, json: true)).IsEqualTo(0);
             await Assert.That(CadCliApp.Select(
                 ship, spaces: null, layers: null, tags: null, excludeSpaces: null, excludeLayers: null,
                 excludeTags: null, requireAllTags: false, json: true, name: "plinth", contains: null,

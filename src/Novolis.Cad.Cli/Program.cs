@@ -182,6 +182,7 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
     var isolateSpaces = Opt("--space", "Comma-separated space names to include.");
     var isolateLayers = Opt("--layer", "Comma-separated layer names to include.");
     var isolateTags = Opt("--tag", "Comma-separated tags to include.");
+    var isolateLocal = new Option<bool>("--local") { Description = "Rebase the working set into local space. Commit maps it back to document space." };
     var isolate = new Command("isolate", "Copy a working set into a small .cadjson.");
     isolate.Arguments.Add(isolatePath);
     isolate.Options.Add(isolateOut);
@@ -194,6 +195,7 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
     isolate.Options.Add(isolateSpaces);
     isolate.Options.Add(isolateLayers);
     isolate.Options.Add(isolateTags);
+    isolate.Options.Add(isolateLocal);
     isolate.Options.Add(jsonOption);
     isolate.SetAction(parse => CadCliApp.Isolate(
         parse.GetValue(isolatePath)!,
@@ -207,6 +209,7 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(isolateSpaces),
         parse.GetValue(isolateLayers),
         parse.GetValue(isolateTags),
+        parse.GetValue(isolateLocal),
         parse.GetValue(jsonOption)));
     root.Subcommands.Add(isolate);
 

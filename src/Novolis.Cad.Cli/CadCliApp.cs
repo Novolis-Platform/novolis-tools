@@ -91,6 +91,7 @@ public static class CadCliApp
         string? spaces,
         string? layers,
         string? tags,
+        bool local,
         bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);
@@ -99,7 +100,7 @@ public static class CadCliApp
             spaces, layers, tags, excludeSpaces: null, excludeLayers: null, excludeTags: null, requireAllTags: false);
         if (pick.IsEmpty)
             throw new ArgumentException("isolate needs --name, --contains, --kind, --property, --layer, --space, or --tag.");
-        var isolated = session.Isolate(pick);
+        var isolated = session.Isolate(pick, local);
         isolated.Save(Path.GetFullPath(output));
         if (json)
         {

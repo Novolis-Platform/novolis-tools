@@ -50,7 +50,8 @@ novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
 novolis-cad tag D:\ship\calypso.cadjson --contains captain-chair --add bridge,captain-chair --space BRIDGE --json
-novolis-cad isolate D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --out D:\work\plinth.cadjson --json
+novolis-cad isolate D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --related --local --out D:\work\plinth.cadjson --json
+novolis-cad isolate D:\ship\calypso.cadjson --space BRIDGE --local --out D:\work\bridge.cadjson --json
 novolis-cad commit D:\ship\calypso.cadjson --from D:\work\plinth.cadjson --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad measure D:\parts\bracket.cadjson --name plate --json

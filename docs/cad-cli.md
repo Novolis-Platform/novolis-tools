@@ -113,7 +113,8 @@ novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening 
 novolis-cad select D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --json
 novolis-cad tag D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --add bridge,captain-chair,plinth --space BRIDGE --json
 novolis-cad isolate D:\ship\calypso.cadjson --tag captain-chair --out D:\work\chair.cadjson --json
-novolis-cad isolate D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --out D:\work\plinth.cadjson --json
+novolis-cad isolate D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --related --local --out D:\work\plinth.cadjson --json
+novolis-cad isolate D:\ship\calypso.cadjson --space BRIDGE --local --out D:\work\bridge.cadjson --json
 novolis-cad hole D:\work\plinth.cadjson --name plinth-outfit-BRIDGE-captain-chair --face top --diameter 0.020 --depth 0.020 --json
 novolis-cad commit D:\ship\calypso.cadjson --from D:\work\plinth.cadjson --out D:\work\calypso-plinth.cadjson --json
 ```
@@ -124,7 +125,7 @@ novolis-cad commit D:\ship\calypso.cadjson --from D:\work\plinth.cadjson --out D
 
 `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl`, `.obj`, `.step`, or `.stp` stores mesh solids. When `--out` already exists as `.cadjson`, a mesh import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf` from any import format.
 
-`describe` prints the compact summary. Pass `--name` to scope the report to that solid and list its faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `select --name` picks one exact name. `isolate` writes that working set as its own `.cadjson`. Edit the isolated file, then `commit` writes it back by entity ID. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid. `cadspec --emit` writes a measured `.cadspec`. `cadspec <file.cadspec>` checks envelopes, levels, spaces, openings, and stations. The spec does not generate geometry. `move` translates the named solid in place and keeps its ID, layer, material, and properties.
+`describe` prints the compact summary. Pass `--name` to scope the report to that solid and list its faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `select --name` picks one exact name. `isolate` writes that working set as its own `.cadjson`. `--local` rebases the working set to the assembly or space origin. Edit the isolated file, then `commit` writes it back by entity ID and maps local coordinates to document space. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid. `cadspec --emit` writes a measured `.cadspec`. `cadspec <file.cadspec>` checks envelopes, levels, spaces, openings, and stations. The spec does not generate geometry. `move` translates the named solid in place and keeps its ID, layer, material, and properties.
 
 ### JSON report
 
