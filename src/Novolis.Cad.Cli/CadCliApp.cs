@@ -30,12 +30,40 @@ public static class CadCliApp
         string? excludeLayers,
         string? excludeTags,
         bool requireAllTags,
-        bool json) => CadCliHost.Guard(() =>
+        bool json) =>
+        Select(path, spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags, json,
+            name: null, contains: null, kind: null, property: null, value: null, related: false);
+
+    public static int Select(
+        string path,
+        string? spaces,
+        string? layers,
+        string? tags,
+        string? excludeSpaces,
+        string? excludeLayers,
+        string? excludeTags,
+        bool requireAllTags,
+        bool json,
+        string? name,
+        string? contains,
+        string? kind,
+        string? property,
+        string? value,
+        bool related) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);
-        var filter = CadCliHost.Classification(
+        var pick = CadCliHost.Pick(
+            name, contains, kind, property, value, related,
             spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags);
-        var hits = CadQuery.Select(session.Document, filter);
+        var namedPick = !string.IsNullOrWhiteSpace(name)
+            || !string.IsNullOrWhiteSpace(contains)
+            || !string.IsNullOrWhiteSpace(kind)
+            || !string.IsNullOrWhiteSpace(property)
+            || related;
+        IReadOnlyList<Novolis.Cad.Primitives.CadEntity> hits = namedPick
+            ? CadQuery.Pick(session.Document, pick)
+            : CadQuery.Select(session.Document, CadCliHost.Classification(
+                spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags));
         if (json)
         {
             Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(
@@ -46,6 +74,76 @@ public static class CadCliApp
         {
             foreach (var hit in hits)
                 Console.WriteLine($"{hit.Kind}\t{hit.Name}");
+        }
+
+        return 0;
+    });
+
+    public static int Isolate(
+        string path,
+        string output,
+        string? name,
+        string? contains,
+        string? kind,
+        string? property,
+        string? value,
+        bool related,
+        string? spaces,
+        string? layers,
+        string? tags,
+        bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var pick = CadCliHost.Pick(
+            name, contains, kind, property, value, related,
+            spaces, layers, tags, excludeSpaces: null, excludeLayers: null, excludeTags: null, requireAllTags: false);
+        if (pick.IsEmpty)
+            throw new ArgumentException("isolate needs --name, --contains, --kind, --property, --layer, --space, or --tag.");
+        var isolated = session.Isolate(pick);
+        isolated.Save(Path.GetFullPath(output));
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                path = Path.GetFullPath(output),
+                isolated.Document.Name,
+                entities = isolated.Document.Entities.Count,
+                roots = isolated.RootNames(),
+            }, CadCliHost.Json));
+        }
+        else
+        {
+            Console.WriteLine($"isolated {isolated.Document.Entities.Count} entities -> {Path.GetFullPath(output)}");
+            foreach (var root in isolated.RootNames())
+                Console.WriteLine(root);
+        }
+
+        return 0;
+    });
+
+    public static int Commit(string path, string from, string? output, bool json) => CadCliHost.Guard(() =>
+    {
+        var parent = CadSession.Open(path);
+        var isolated = CadSession.Open(from);
+        parent.Commit(isolated);
+        var dest = CadCliHost.OutputPath(path, output);
+        parent.Save(dest);
+        var roots = isolated.RootNames();
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                path = dest,
+                from = Path.GetFullPath(from),
+                entities = isolated.Document.Entities.Count,
+                roots,
+            }, CadCliHost.Json));
+        }
+        else
+        {
+            Console.WriteLine($"committed {isolated.Document.Entities.Count} entities -> {dest}");
+            foreach (var root in roots)
+                Console.WriteLine(root);
         }
 
         return 0;

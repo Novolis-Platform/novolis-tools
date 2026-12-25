@@ -36,7 +36,7 @@ An LLM can model a part without writing a new script for every change:
 5. `export --png` / `--snapshot` and `draw` to check the result
 6. Repeat from step 3
 
-Every mutating command writes the document and prints a report. `--json` includes roots, bounds, selected faces, and entity summaries. `--out` is optional; the default is to write back to the input file.
+Every mutating command writes the document and prints a report. Saves use the CadJson contract: LF, omitted numeric defaults, and compact number arrays. `--json` includes roots, bounds, selected faces, and entity summaries. `--out` is optional; the default is to write back to the input file.
 
 ## Create, import, inspect
 
@@ -49,6 +49,9 @@ novolis-cad describe D:\parts\bracket.cadjson --name plate --json
 novolis-cad tree D:\parts\bracket.cadjson --json
 novolis-cad find D:\parts\bracket.cadjson --kind Boolean --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
+novolis-cad tag D:\ship\calypso.cadjson --contains captain-chair --add bridge,captain-chair --space BRIDGE --json
+novolis-cad isolate D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --out D:\work\plinth.cadjson --json
+novolis-cad commit D:\ship\calypso.cadjson --from D:\work\plinth.cadjson --json
 novolis-cad bounds D:\parts\bracket.cadjson --name plate --json
 novolis-cad measure D:\parts\bracket.cadjson --name plate --json
 novolis-cad validate D:\parts\bracket.cadjson --json

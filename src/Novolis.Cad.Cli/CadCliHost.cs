@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
+using Novolis.Cad.Primitives;
 using Novolis.Cad.Query;
 using Novolis.Cad.Query.Bodies;
 
@@ -58,6 +59,31 @@ internal static class CadCliHost
         string.IsNullOrWhiteSpace(text)
             ? []
             : text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+
+    public static CadPick Pick(
+        string? name,
+        string? contains,
+        string? kind,
+        string? property,
+        string? value,
+        bool related,
+        string? spaces,
+        string? layers,
+        string? tags,
+        string? excludeSpaces,
+        string? excludeLayers,
+        string? excludeTags,
+        bool requireAllTags) => new()
+    {
+        Name = string.IsNullOrWhiteSpace(name) ? null : name,
+        NameContains = string.IsNullOrWhiteSpace(contains) ? null : contains,
+        Kind = ParseKind(kind),
+        Property = string.IsNullOrWhiteSpace(property) ? null : property,
+        PropertyValue = string.IsNullOrWhiteSpace(value) ? null : value,
+        Related = related,
+        Classification = Classification(
+            spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags),
+    };
 
     public static Novolis.Cad.Primitives.CadClassificationFilter Classification(
         string? spaces,

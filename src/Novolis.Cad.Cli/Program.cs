@@ -1,12 +1,14 @@
 using System.CommandLine;
 using System.Globalization;
 using Novolis.Cad.Cli;
+using Novolis.Cad.Primitives;
 using Novolis.Cad.Query;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+CadJson.Options.NewLine = "\n";
 
 var root = new RootCommand("novolis-cad — conversational CAD modeling, inspect, edit, import, export, and technical drawings.");
 
@@ -129,8 +131,20 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
     var selectExcludeLayers = Opt("--exclude-layer", "Comma-separated layer names to exclude.");
     var selectExcludeTags = Opt("--exclude-tag", "Comma-separated tags to exclude.");
     var selectAllTags = new Option<bool>("--all-tags") { Description = "Require every included tag." };
-    var select = new Command("select", "Select entities by layer, space, and tag.");
+    var selectName = Opt("--name", "Exact entity name.");
+    var selectContains = Opt("--contains", "Name substring.");
+    var selectKind = Opt("--kind", "Entity kind filter.");
+    var selectProperty = Opt("--property", "properties key, for example fabPartId or role.");
+    var selectValue = Opt("--value", "Optional properties value for --property.");
+    var selectRelated = new Option<bool>("--related") { Description = "Include descendants linked by parentId or physicalRelationship." };
+    var select = new Command("select", "Select entities by name, kind, property, layer, space, and tag.");
     select.Arguments.Add(selectPath);
+    select.Options.Add(selectName);
+    select.Options.Add(selectContains);
+    select.Options.Add(selectKind);
+    select.Options.Add(selectProperty);
+    select.Options.Add(selectValue);
+    select.Options.Add(selectRelated);
     select.Options.Add(selectSpaces);
     select.Options.Add(selectLayers);
     select.Options.Add(selectTags);
@@ -148,8 +162,68 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(selectExcludeLayers),
         parse.GetValue(selectExcludeTags),
         parse.GetValue(selectAllTags),
-        parse.GetValue(jsonOption)));
+        parse.GetValue(jsonOption),
+        parse.GetValue(selectName),
+        parse.GetValue(selectContains),
+        parse.GetValue(selectKind),
+        parse.GetValue(selectProperty),
+        parse.GetValue(selectValue),
+        parse.GetValue(selectRelated)));
     root.Subcommands.Add(select);
+
+    var isolatePath = Arg("path", "Path to a .cadjson file.");
+    var isolateOut = ReqOpt("--out", "Output working-set .cadjson path.");
+    var isolateName = Opt("--name", "Exact entity name.");
+    var isolateContains = Opt("--contains", "Name substring.");
+    var isolateKind = Opt("--kind", "Entity kind filter.");
+    var isolateProperty = Opt("--property", "properties key, for example fabPartId or role.");
+    var isolateValue = Opt("--value", "Optional properties value for --property.");
+    var isolateRelated = new Option<bool>("--related") { Description = "Include descendants linked by parentId or physicalRelationship." };
+    var isolateSpaces = Opt("--space", "Comma-separated space names to include.");
+    var isolateLayers = Opt("--layer", "Comma-separated layer names to include.");
+    var isolateTags = Opt("--tag", "Comma-separated tags to include.");
+    var isolate = new Command("isolate", "Copy a working set into a small .cadjson.");
+    isolate.Arguments.Add(isolatePath);
+    isolate.Options.Add(isolateOut);
+    isolate.Options.Add(isolateName);
+    isolate.Options.Add(isolateContains);
+    isolate.Options.Add(isolateKind);
+    isolate.Options.Add(isolateProperty);
+    isolate.Options.Add(isolateValue);
+    isolate.Options.Add(isolateRelated);
+    isolate.Options.Add(isolateSpaces);
+    isolate.Options.Add(isolateLayers);
+    isolate.Options.Add(isolateTags);
+    isolate.Options.Add(jsonOption);
+    isolate.SetAction(parse => CadCliApp.Isolate(
+        parse.GetValue(isolatePath)!,
+        parse.GetValue(isolateOut)!,
+        parse.GetValue(isolateName),
+        parse.GetValue(isolateContains),
+        parse.GetValue(isolateKind),
+        parse.GetValue(isolateProperty),
+        parse.GetValue(isolateValue),
+        parse.GetValue(isolateRelated),
+        parse.GetValue(isolateSpaces),
+        parse.GetValue(isolateLayers),
+        parse.GetValue(isolateTags),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(isolate);
+
+    var commitPath = Arg("path", "Parent .cadjson file.");
+    var commitFrom = ReqOpt("--from", "Isolated working-set .cadjson.");
+    var commitOut = Opt("--out", "Optional output path. Defaults to the parent file.");
+    var commit = new Command("commit", "Write an isolated working set back into the parent document.");
+    commit.Arguments.Add(commitPath);
+    commit.Options.Add(commitFrom);
+    commit.Options.Add(commitOut);
+    commit.Options.Add(jsonOption);
+    commit.SetAction(parse => CadCliApp.Commit(
+        parse.GetValue(commitPath)!,
+        parse.GetValue(commitFrom)!,
+        parse.GetValue(commitOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(commit);
 
     var boundsPath = Arg("path", "Path to a .cadjson file.");
     var boundsName = Opt("--name", "Optional solid name.");
@@ -576,6 +650,42 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     mat.Options.Add(jsonOption);
     mat.SetAction(parse => CadCliModel.Material(parse.GetValue(matFile)!, parse.GetValue(matName)!, parse.GetValue(matValue)!, parse.GetValue(matOut), parse.GetValue(jsonOption)));
     root.Subcommands.Add(mat);
+
+    var tagFile = Arg("file", "Path to a .cadjson file.");
+    var tagName = Opt("--name", "Exact entity name.");
+    var tagContains = Opt("--contains", "Name substring.");
+    var tagKind = Opt("--kind", "Entity kind filter.");
+    var tagProperty = Opt("--property", "properties key, for example fabPartId or role.");
+    var tagValue = Opt("--value", "Optional properties value for --property.");
+    var tagRelated = new Option<bool>("--related") { Description = "Include descendants linked by parentId or physicalRelationship." };
+    var tagAdd = Opt("--add", "Comma-separated tags to add.");
+    var tagSpace = Opt("--space", "Space name to assign, for example BRIDGE.");
+    var tagOut = Opt("--out", "Optional output path.");
+    var tag = new Command("tag", "Add tags and optional space membership to a working set.");
+    tag.Arguments.Add(tagFile);
+    tag.Options.Add(tagName);
+    tag.Options.Add(tagContains);
+    tag.Options.Add(tagKind);
+    tag.Options.Add(tagProperty);
+    tag.Options.Add(tagValue);
+    tag.Options.Add(tagRelated);
+    tag.Options.Add(tagAdd);
+    tag.Options.Add(tagSpace);
+    tag.Options.Add(tagOut);
+    tag.Options.Add(jsonOption);
+    tag.SetAction(parse => CadCliModel.Tag(
+        parse.GetValue(tagFile)!,
+        parse.GetValue(tagName),
+        parse.GetValue(tagContains),
+        parse.GetValue(tagKind),
+        parse.GetValue(tagProperty),
+        parse.GetValue(tagValue),
+        parse.GetValue(tagRelated),
+        parse.GetValue(tagAdd),
+        parse.GetValue(tagSpace),
+        parse.GetValue(tagOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(tag);
 
     var delFile = Arg("file", "Path to a .cadjson file.");
     var del = new Command("delete", "Remove a root solid.");

@@ -2,7 +2,7 @@
 
 `novolis-cad` is the conversational CAD host for people and LLMs. The tool package is `Novolis.Cad.Cli`. The library is `Novolis.Cad.Query`.
 
-Use a C# script when the first model is easier as code. After that, keep the saved `.cadjson` and talk to it with inspect, edit, import, export, and drawing commands. Every mutating command writes the document and prints a report the next command can use.
+Use a C# script when the first model is easier as code. After that, keep the saved `.cadjson` and talk to it with inspect, edit, import, export, and drawing commands. Every mutating command writes the document and prints a report the next command can use. Saves use the CadJson contract: LF, omitted numeric defaults, and compact number arrays.
 
 Package README: [src/Novolis.Cad.Cli/README.md](../src/Novolis.Cad.Cli/README.md). Library session API: [novolis-cad cli.md](https://github.com/Novolis-Platform/novolis-cad/blob/main/docs/cli.md).
 
@@ -110,6 +110,12 @@ novolis-cad cadspec --emit D:\parts\bracket.cadjson --out D:\parts\bracket.cadsp
 novolis-cad cadspec D:\parts\bracket.cadspec --json
 novolis-cad faces D:\parts\bracket.cadjson --name plate --json
 novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening --json
+novolis-cad select D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --json
+novolis-cad tag D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --add bridge,captain-chair,plinth --space BRIDGE --json
+novolis-cad isolate D:\ship\calypso.cadjson --tag captain-chair --out D:\work\chair.cadjson --json
+novolis-cad isolate D:\ship\calypso.cadjson --name plinth-outfit-BRIDGE-captain-chair --out D:\work\plinth.cadjson --json
+novolis-cad hole D:\work\plinth.cadjson --name plinth-outfit-BRIDGE-captain-chair --face top --diameter 0.020 --depth 0.020 --json
+novolis-cad commit D:\ship\calypso.cadjson --from D:\work\plinth.cadjson --out D:\work\calypso-plinth.cadjson --json
 ```
 
 `new` writes an empty document. `add` also creates the file when it is missing.
@@ -118,7 +124,7 @@ novolis-cad select D:\parts\plan.cadjson --space STAIR --layer L0 --tag opening 
 
 `import` of `.dxf` builds walls, spaces, and openings. `import` of `.stl`, `.obj`, `.step`, or `.stp` stores mesh solids. When `--out` already exists as `.cadjson`, a mesh import **adds** the mesh to that document instead of replacing it. `--name` is the mesh solid name. `convert` writes `.cadjson`, `.stl`, `.obj`, `.step`, or `.dxf` from any import format.
 
-`describe` prints the compact summary. Pass `--name` to include that solid's faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid. `cadspec --emit` writes a measured `.cadspec`. `cadspec <file.cadspec>` checks envelopes, levels, spaces, openings, and stations. The spec does not generate geometry.
+`describe` prints the compact summary. Pass `--name` to scope the report to that solid and list its faces. `find --kind` accepts a `CadEntityKind` name such as `Box`, `Boolean`, or `Mesh`. `select --name` picks one exact name. `isolate` writes that working set as its own `.cadjson`. Edit the isolated file, then `commit` writes it back by entity ID. `bounds` without `--name` measures the whole document, including cutters. Pass `--name` for one solid. `cadspec --emit` writes a measured `.cadspec`. `cadspec <file.cadspec>` checks envelopes, levels, spaces, openings, and stations. The spec does not generate geometry. `move` translates the named solid in place and keeps its ID, layer, material, and properties.
 
 ### JSON report
 
@@ -395,7 +401,9 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `convert` | Convert between cadjson, DXF, STL, OBJ, and STEP |
 | `describe` | Summarize a document |
 | `find` | Find entities by kind and/or name |
-| `select` | Include/exclude by layer, space, and tag |
+| `select` | Include/exclude by name, kind, property, layer, space, and tag |
+| `isolate` | Copy a working set into a small `.cadjson` that keeps IDs |
+| `commit` | Write an isolated working set back into the parent by entity ID |
 | `bounds` | Measure the document or one solid |
 | `faces` | List named faces on a solid |
 | `tree` | List root solids |

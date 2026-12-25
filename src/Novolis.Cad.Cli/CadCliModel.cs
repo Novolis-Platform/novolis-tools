@@ -137,7 +137,7 @@ internal static class CadCliModel
         CadCliHost.Guard(() =>
         {
             var session = CadSession.Open(file);
-            session.Replace(name, session.Solid(name).Move(x, y, z));
+            session.Move(name, x, y, z);
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 
@@ -180,6 +180,58 @@ internal static class CadCliModel
             var session = CadSession.Open(file);
             session.Material(name, material);
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Tag(
+        string file,
+        string? name,
+        string? contains,
+        string? kind,
+        string? property,
+        string? value,
+        bool related,
+        string? add,
+        string? space,
+        string? output,
+        bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            var pick = CadCliHost.Pick(
+                name, contains, kind, property, value, related,
+                spaces: null, layers: null, tags: null,
+                excludeSpaces: null, excludeLayers: null, excludeTags: null, requireAllTags: false);
+            if (pick.IsEmpty)
+                throw new ArgumentException("tag needs --name, --contains, --kind, or --property.");
+            var tags = CadCliHost.SplitList(add);
+            if (tags.Count == 0 && string.IsNullOrWhiteSpace(space))
+                throw new ArgumentException("tag needs --add and/or --space.");
+            if (tags.Count > 0)
+                session.Tag(pick, tags.ToArray());
+            if (!string.IsNullOrWhiteSpace(space))
+                session.AssignSpace(pick, space);
+            var dest = CadCliHost.OutputPath(file, output);
+            session.Save(dest);
+            var hits = session.Pick(pick);
+            if (json)
+            {
+                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    path = dest,
+                    entities = hits.Count,
+                    tags,
+                    space,
+                    names = hits.Select(hit => hit.Name).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct().ToArray(),
+                }, CadCliHost.Json));
+            }
+            else
+            {
+                Console.WriteLine($"tagged {hits.Count} entities -> {dest}");
+                foreach (var hit in hits.Select(item => item.Name).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct())
+                    Console.WriteLine(hit);
+            }
+
+            return 0;
         });
 
     public static int Mannequin(
