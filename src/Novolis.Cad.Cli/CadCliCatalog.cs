@@ -63,7 +63,7 @@ internal static class CadCliCatalog
         new("validate", "Treat remaining solids as colliders and check mesh health and intersections."),
         new("cadspec", "Check a .cadjson against a .cadspec bounds file, or emit a measured spec."),
         new("faces", "List named faces on a solid."),
-        new("tree", "List the document hierarchy: assemblies, spaces, layers, and parts."),
+        new("tree", "List the document ownership hierarchy: assemblies and parts."),
         new("add", "Add a primitive: box, cylinder, sphere, cone, wedge, tube, pyramid."),
         new("hole", "Cut a circular hole on a named face."),
         new("mannequin", "Insert or update a 1.80 m painter mannequin reference."),
