@@ -31,6 +31,12 @@ public sealed class CadCliAppTests
             await Assert.That(File.ReadAllText(svg)).Contains("<polygon");
             await Assert.That(CadCliApp.Measure(cad, name: null, fluid: null, json: true)).IsEqualTo(0);
             await Assert.That(CadCliApp.Validate(cad, json: true)).IsEqualTo(0);
+            var pair = Path.Combine(dir, "pair.cadjson");
+            var pairSession = CadSession.Create("pair");
+            pairSession.Add(Novolis.Cad.Query.Bodies.Body.Box(0.020f, 0.020f, 0.020f, "left"), "left");
+            pairSession.Add(Novolis.Cad.Query.Bodies.Body.Box(0.020f, 0.020f, 0.020f, "right").Move(0.02001f, 0f, 0f), "right");
+            pairSession.Save(pair);
+            await Assert.That(CadCliApp.Joint(pair, "left", "right", json: true)).IsEqualTo(0);
             var bom = Path.Combine(dir, "plate.csv");
             await Assert.That(CadCliApp.Export(
                 cad, scene: null, phys: null, stl: null, png: null, svg: null, snapshot: null, name: null,

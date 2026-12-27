@@ -60,6 +60,7 @@ internal static class CadCliCatalog
         new("commit", "Write an isolated working set back into the parent document by entity ID."),
         new("bounds", "Measure the document or one named solid."),
         new("measure", "Report volume, area, mass, weight, centroid, and buoyancy."),
+        new("joint", "Report the closest gap between two live named solids, in millimetres."),
         new("validate", "Treat remaining solids as colliders and check mesh health and intersections."),
         new("cadspec", "Check a .cadjson against a .cadspec bounds file, or emit a measured spec."),
         new("faces", "List named faces on a solid."),

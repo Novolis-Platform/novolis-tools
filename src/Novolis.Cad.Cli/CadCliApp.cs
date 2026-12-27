@@ -206,6 +206,31 @@ public static class CadCliApp
         return 0;
     });
 
+    public static int Joint(string path, string a, string b, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(path);
+        var joint = CadQuery.Joint(session.Document, a, b);
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                a = joint.A,
+                b = joint.B,
+                distanceM = joint.DistanceM,
+                distanceMm = joint.DistanceMm,
+                hits = joint.Hits,
+                pointA = new[] { joint.PointA.X, joint.PointA.Y, joint.PointA.Z },
+                pointB = new[] { joint.PointB.X, joint.PointB.Y, joint.PointB.Z },
+            }, CadCliHost.Json));
+        }
+        else
+        {
+            Console.WriteLine($"{joint.A}/{joint.B} min {joint.DistanceMm:0.######} mm hits {joint.Hits}");
+        }
+
+        return 0;
+    });
+
     public static int Validate(
         string path,
         bool json,

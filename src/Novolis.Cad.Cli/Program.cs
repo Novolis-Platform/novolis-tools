@@ -260,6 +260,21 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(measureClass.AllTags)));
     root.Subcommands.Add(measure);
 
+    var jointPath = Arg("path", "Path to a .cadjson file.");
+    var jointA = Arg("a", "First live solid name.");
+    var jointB = Arg("b", "Second live solid name.");
+    var joint = new Command("joint", "Report the closest gap between two live named solids, in millimetres.");
+    joint.Arguments.Add(jointPath);
+    joint.Arguments.Add(jointA);
+    joint.Arguments.Add(jointB);
+    joint.Options.Add(jsonOption);
+    joint.SetAction(parse => CadCliApp.Joint(
+        parse.GetValue(jointPath)!,
+        parse.GetValue(jointA)!,
+        parse.GetValue(jointB)!,
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(joint);
+
     var validatePath = Arg("path", "Path to a .cadjson file.");
     var validate = new Command("validate", "Treat remaining solids as colliders and check mesh health and intersections.");
     validate.Arguments.Add(validatePath);
