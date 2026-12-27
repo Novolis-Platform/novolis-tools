@@ -100,10 +100,14 @@ novolis-cad rotate D:\parts\bracket.cadjson --name plate --axis y --degrees 90 -
 novolis-cad mirror D:\parts\bracket.cadjson --name plate --plane yz --json
 novolis-cad rename D:\parts\bracket.cadjson --name plate --to base --json
 novolis-cad color D:\parts\bracket.cadjson --name base --rgb 0.62,0.64,0.66 --json
+novolis-cad material D:\parts\bracket.cadjson --name base --value Stainless --json
+novolis-cad paint D:\parts\bracket.cadjson --name base --value Industrial-yellow --face top --json
+novolis-cad decal D:\parts\bracket.cadjson --name base --face top --artwork warning-stripe --u -0.04 --v -0.015 --width 0.08 --height 0.03 --json
+novolis-cad looks D:\parts\bracket.cadjson --name base
 novolis-cad delete D:\parts\bracket.cadjson --name pin --json
 ```
 
-`extrude --through` or `--cut` subtracts. A missing `--depth` on `hole` cuts through the solid.
+`extrude --through` or `--cut` subtracts. A missing `--depth` on `hole` cuts through the solid. `material` is stock. `paint` is a coating and does not change density. `decal --order` defaults to 0. Same-order footprints cannot overlap.
 
 ## Batch apply
 

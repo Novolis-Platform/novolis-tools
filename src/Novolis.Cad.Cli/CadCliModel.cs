@@ -182,6 +182,69 @@ internal static class CadCliModel
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 
+    public static int Paint(string file, string name, string coating, string? face, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Paint(name, coating, face);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Decal(
+        string file,
+        string name,
+        string face,
+        string artwork,
+        float u,
+        float v,
+        float width,
+        float height,
+        int order,
+        string? output,
+        bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            session.Decal(name, face, artwork, u, v, width, height, order);
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
+        });
+
+    public static int Looks(string file, string name, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            CadLook.Validate(session.Document);
+            var look = session.Looks(name);
+            if (json)
+            {
+                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    name,
+                    material = look.Material.Name,
+                    density = look.Material.Density,
+                    coating = look.Coating,
+                    faces = look.Faces.Select(face => new
+                    {
+                        face.Name,
+                        face.Coating,
+                        decals = face.Decals.Select(decal => new { decal.Name, decal.Artwork, decal.Order, decal.U, decal.V, decal.Width, decal.Height }),
+                    }),
+                }, CadCliHost.Json));
+                return 0;
+            }
+
+            Console.WriteLine($"material={look.Material.Name} density={look.Material.Density:0.###} coating={look.Coating ?? "none"}");
+            foreach (var face in look.Faces)
+            {
+                var decals = face.Decals.Count == 0
+                    ? "none"
+                    : string.Join(",", face.Decals.Select(decal => $"{decal.Name}@{decal.Order}"));
+                Console.WriteLine($"{face.Name} coating={face.Coating ?? "none"} decals={decals}");
+            }
+
+            return 0;
+        });
+
     public static int Tag(
         string file,
         string? name,

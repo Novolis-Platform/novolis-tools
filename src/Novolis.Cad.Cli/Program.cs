@@ -669,6 +669,66 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     mat.SetAction(parse => CadCliModel.Material(parse.GetValue(matFile)!, parse.GetValue(matName)!, parse.GetValue(matValue)!, parse.GetValue(matOut), parse.GetValue(jsonOption)));
     root.Subcommands.Add(mat);
 
+    var paintFile = Arg("file", "Path to a .cadjson file.");
+    var paint = new Command("paint", "Paint a root solid or one named face.");
+    var paintName = ReqOpt("--name", "Root solid name.");
+    var paintValue = ReqOpt("--value", "Coating name such as Industrial-yellow or Cabin-white.");
+    var paintFace = Opt("--face", "Optional face name such as top, bottom, front, or back.");
+    var paintOut = Opt("--out", "Optional output path.");
+    paint.Arguments.Add(paintFile);
+    paint.Options.Add(paintName);
+    paint.Options.Add(paintValue);
+    paint.Options.Add(paintFace);
+    paint.Options.Add(paintOut);
+    paint.Options.Add(jsonOption);
+    paint.SetAction(parse => CadCliModel.Paint(parse.GetValue(paintFile)!, parse.GetValue(paintName)!, parse.GetValue(paintValue)!, parse.GetValue(paintFace), parse.GetValue(paintOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(paint);
+
+    var decalFile = Arg("file", "Path to a .cadjson file.");
+    var decal = new Command("decal", "Place a layered face decal.");
+    var decalName = ReqOpt("--name", "Root solid name.");
+    var decalFace = ReqOpt("--face", "Face name.");
+    var decalArt = ReqOpt("--artwork", "Built-in artwork or image path.");
+    var decalU = ReqOpt("--u", "Unrotated lower-left U in face metres.");
+    var decalV = ReqOpt("--v", "Unrotated lower-left V in face metres.");
+    var decalW = ReqOpt("--width", "Decal width in metres.");
+    var decalH = ReqOpt("--height", "Decal height in metres.");
+    var decalOrder = Opt("--order", "Draw level. Default 0. Same level cannot overlap.");
+    var decalOut = Opt("--out", "Optional output path.");
+    decal.Arguments.Add(decalFile);
+    decal.Options.Add(decalName);
+    decal.Options.Add(decalFace);
+    decal.Options.Add(decalArt);
+    decal.Options.Add(decalU);
+    decal.Options.Add(decalV);
+    decal.Options.Add(decalW);
+    decal.Options.Add(decalH);
+    decal.Options.Add(decalOrder);
+    decal.Options.Add(decalOut);
+    decal.Options.Add(jsonOption);
+    decal.SetAction(parse => CadCliModel.Decal(
+        parse.GetValue(decalFile)!,
+        parse.GetValue(decalName)!,
+        parse.GetValue(decalFace)!,
+        parse.GetValue(decalArt)!,
+        float.Parse(parse.GetValue(decalU)!, CultureInfo.InvariantCulture),
+        float.Parse(parse.GetValue(decalV)!, CultureInfo.InvariantCulture),
+        float.Parse(parse.GetValue(decalW)!, CultureInfo.InvariantCulture),
+        float.Parse(parse.GetValue(decalH)!, CultureInfo.InvariantCulture),
+        int.TryParse(parse.GetValue(decalOrder), NumberStyles.Integer, CultureInfo.InvariantCulture, out var order) ? order : 0,
+        parse.GetValue(decalOut),
+        parse.GetValue(jsonOption)));
+    root.Subcommands.Add(decal);
+
+    var looksFile = Arg("file", "Path to a .cadjson file.");
+    var looks = new Command("looks", "Report material, coating, and ordered face decals.");
+    var looksName = ReqOpt("--name", "Root solid name.");
+    looks.Arguments.Add(looksFile);
+    looks.Options.Add(looksName);
+    looks.Options.Add(jsonOption);
+    looks.SetAction(parse => CadCliModel.Looks(parse.GetValue(looksFile)!, parse.GetValue(looksName)!, parse.GetValue(jsonOption)));
+    root.Subcommands.Add(looks);
+
     var tagFile = Arg("file", "Path to a .cadjson file.");
     var tagName = Opt("--name", "Exact entity name.");
     var tagContains = Opt("--contains", "Name substring.");

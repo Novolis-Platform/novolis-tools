@@ -227,10 +227,15 @@ novolis-cad mirror D:\parts\bracket.cadjson --name plate --plane yz --json
 novolis-cad rename D:\parts\bracket.cadjson --name plate --to base --json
 novolis-cad color D:\parts\bracket.cadjson --name base --rgb 0.62,0.64,0.66 --json
 novolis-cad material D:\parts\bracket.cadjson --name base --value steel --json
+novolis-cad paint D:\parts\bracket.cadjson --name base --value Industrial-yellow --face top --json
+novolis-cad decal D:\parts\bracket.cadjson --name base --face top --artwork warning-stripe --u -0.04 --v -0.015 --width 0.08 --height 0.03 --json
+novolis-cad looks D:\parts\bracket.cadjson --name base
 novolis-cad delete D:\parts\bracket.cadjson --name pin --json
 ```
 
 `place` sits `--name` on `--on` / `--face`. `weld` unions a contacting selection and keeps the first name. Bounds may meet within 0.2 mm. A gap throws.
+
+`material` sets stock. `paint` sets a coating on the whole solid, or on one named face with `--face`. Paint does not change density. `decal` places artwork on a face. `--u` and `--v` are the unrotated lower-left in face metres. Default `--order` is 0. Same-order footprints cannot overlap. A higher order may sit on a lower order. `looks` reports stock, coating, and ordered face decals.
 
 `cut`, `union`, and `intersect` consume `--with` and keep `--name`. `rotate` turns the solid around its bounds center. `--axis` is `x`, `y`, `z`, `-x`, `-y`, or `-z`. `mirror --plane` is `yz`, `xz`, or `yx` (default `yz`).
 
@@ -415,7 +420,8 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `place` | Sit a solid on another solid's face |
 | `weld` | Union touching named solids |
 | `move` / `rotate` / `mirror` | Transform a named solid |
-| `rename` / `color` / `delete` | Housekeeping |
+| `rename` / `color` / `material` / `delete` | Housekeeping and stock |
+| `paint` / `decal` / `looks` | Face coating, layered decals, and look report |
 | `apply` | Run a JSON array of modeling operations |
 | `run` | Run a C# file-based Cad.Query script |
 | `export` | STL, OBJ, STEP, DXF, scene, phys, PNG, SVG, contact sheet |
