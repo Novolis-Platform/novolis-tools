@@ -91,6 +91,6 @@ internal static class CadCliCatalog
         new("export", "Export STL, OBJ, STEP, DXF, BOM, scene, phys, PNG, SVG, and/or a contact sheet."),
         new("draw", "Write an orthographic technical drawing SVG."),
         new("blueprint", "Export CadBlueprint JSON, HTML, SVG, and PDF sheets."),
-        new("render", "Emit software or Cycles stills from remaining CAD roots."),
+        new("render", "Emit Raylib, Cycles, or software stills from remaining CAD roots."),
     ];
 }

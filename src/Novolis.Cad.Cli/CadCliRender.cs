@@ -1,4 +1,6 @@
 using Novolis.Cad.Query;
+using Novolis.Cad.Raylib;
+using Novolis.Cad.Rendering;
 
 namespace Novolis.Cad.Cli;
 
@@ -12,20 +14,36 @@ internal static class CadCliRender
         string? views,
         string? name,
         bool json,
-        Novolis.Cad.Primitives.CadClassificationFilter? classification = null) => CadCliHost.Guard(() =>
+        Novolis.Cad.Primitives.CadClassificationFilter? classification = null,
+        string? cameras = null,
+        string? ambient = null,
+        string? video = null,
+        double seconds = 2,
+        int fps = 24) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);
-        if (!string.IsNullOrWhiteSpace(name))
-            session.RequireRoot(name);
+        Guid? solidId = string.IsNullOrWhiteSpace(name) ? null : session.RequireRoot(name).Id;
         var folder = Path.GetFullPath(outputDir);
         Directory.CreateDirectory(folder);
         var wanted = CadCliHost.SplitList(views);
-        var mode = string.IsNullOrWhiteSpace(engine) ? "cycles" : engine.Trim().ToLowerInvariant();
+        var mode = string.IsNullOrWhiteSpace(engine) ? "raylib" : engine.Trim().ToLowerInvariant();
         IReadOnlyList<string> written;
         try
         {
             written = mode switch
             {
+                "raylib" => WriteRaylib(
+                    session,
+                    folder,
+                    preset,
+                    solidId,
+                    classification,
+                    wanted,
+                    cameras,
+                    ambient,
+                    video,
+                    seconds,
+                    fps),
                 "cycles" => session.RenderCycles(
                     folder,
                     CadStillRig.ParsePreset(preset),
@@ -33,7 +51,7 @@ internal static class CadCliRender
                     classification,
                     wanted.Count == 0 ? null : wanted),
                 "software" => WriteSoftware(session, folder, name, classification, wanted),
-                _ => throw new ArgumentException("Engine must be cycles or software."),
+                _ => throw new ArgumentException("Engine must be raylib, cycles, or software."),
             };
         }
         catch (Exception ex) when (ex is not InvalidOperationException and not ArgumentException and not IOException)
@@ -52,7 +70,7 @@ internal static class CadCliRender
             Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
             {
                 engine = mode,
-                preset = mode == "cycles" ? CadStillRig.ParsePreset(preset).ToString() : "software",
+                preset = mode == "software" ? "software" : CadStillRig.ParsePreset(preset).ToString(),
                 outputDir = folder,
                 files = written,
             }, CadCliHost.Json));
@@ -66,6 +84,54 @@ internal static class CadCliRender
 
         return 0;
     });
+
+    static IReadOnlyList<string> WriteRaylib(
+        CadSession session,
+        string folder,
+        string? preset,
+        Guid? solidId,
+        Novolis.Cad.Primitives.CadClassificationFilter? classification,
+        IReadOnlyList<string> views,
+        string? cameras,
+        string? ambient,
+        string? video,
+        double seconds,
+        int fps)
+    {
+        var quality = CadStillRig.ParsePreset(preset);
+        var cameraViews = string.IsNullOrWhiteSpace(cameras) ? null : CadRaylib.LoadCameras(cameras);
+        var volumes = string.IsNullOrWhiteSpace(ambient) ? null : CadRaylib.LoadVolumes(ambient);
+        var written = new List<string>();
+        if (cameraViews is not null || views.Count > 0 || string.IsNullOrWhiteSpace(video))
+        {
+            written.AddRange(CadRaylib.RenderDocument(
+                folder,
+                session.Document,
+                quality,
+                solidId,
+                classification,
+                views.Count == 0 ? null : views,
+                cameraViews,
+                volumes));
+        }
+
+        if (!string.IsNullOrWhiteSpace(video))
+        {
+            var movie = Path.Combine(folder, video.Trim().ToLowerInvariant() + ".mp4");
+            written.Add(CadRaylib.EncodeMove(
+                movie,
+                session.Document,
+                video,
+                quality,
+                solidId,
+                classification,
+                volumes,
+                fps,
+                seconds));
+        }
+
+        return written;
+    }
 
     private static IReadOnlyList<string> WriteSoftware(
         CadSession session,

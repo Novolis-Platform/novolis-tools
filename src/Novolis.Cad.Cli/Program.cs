@@ -933,17 +933,27 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
 
     var renderPath = Arg("path", "Path to a .cadjson file.");
     var renderOut = ReqOpt("--out-dir", "Output directory for stills.");
-    var renderPreset = Opt("--preset", "Cycles preset: preview, interactive, standard, cinematic, or hero.");
-    var renderEngine = Opt("--engine", "cycles (default) or software.");
+    var renderPreset = Opt("--preset", "Still size: preview, interactive, standard, cinematic, or hero.");
+    var renderEngine = Opt("--engine", "raylib (default), cycles, or software.");
     var renderViews = Opt("--views", "Comma-separated views: iso,front,back,left,right,top,bottom.");
     var renderName = Opt("--name", "Optional solid to render.");
-    var render = new Command("render", "Emit software or Cycles stills from remaining CAD roots.");
+    var renderCameras = Opt("--cameras", "JSON file of named Raylib cameras: name, eye, target, lensMm, fillWatts.");
+    var renderAmbient = Opt("--ambient", "JSON file of Raylib ambient volumes: center, half, irradiance.");
+    var renderVideo = Opt("--video", "Optional Raylib movie: orbit, flyby, or walk.");
+    var renderSeconds = new Option<double>("--seconds") { Description = "Movie length in seconds. Default 2.", DefaultValueFactory = _ => 2 };
+    var renderFps = new Option<int>("--fps") { Description = "Movie frames per second. Default 24.", DefaultValueFactory = _ => 24 };
+    var render = new Command("render", "Emit Raylib, Cycles, or software stills from remaining CAD roots.");
     render.Arguments.Add(renderPath);
     render.Options.Add(renderOut);
     render.Options.Add(renderPreset);
     render.Options.Add(renderEngine);
     render.Options.Add(renderViews);
     render.Options.Add(renderName);
+    render.Options.Add(renderCameras);
+    render.Options.Add(renderAmbient);
+    render.Options.Add(renderVideo);
+    render.Options.Add(renderSeconds);
+    render.Options.Add(renderFps);
     var renderClass = AddClassificationOptions(render);
     render.Options.Add(jsonOption);
     render.SetAction(parse => CadCliRender.Render(
@@ -961,7 +971,12 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
             parse.GetValue(renderClass.ExcludeSpaces),
             parse.GetValue(renderClass.ExcludeLayers),
             parse.GetValue(renderClass.ExcludeTags),
-            parse.GetValue(renderClass.AllTags))));
+            parse.GetValue(renderClass.AllTags)),
+        parse.GetValue(renderCameras),
+        parse.GetValue(renderAmbient),
+        parse.GetValue(renderVideo),
+        parse.GetValue(renderSeconds),
+        parse.GetValue(renderFps)));
     root.Subcommands.Add(render);
 }
 

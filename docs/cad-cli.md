@@ -337,7 +337,11 @@ novolis-cad export D:\parts\bracket.cadjson --name plate --stl D:\parts\plate.st
 novolis-cad draw D:\parts\bracket.cadjson --out D:\parts\bracket-drawing.svg --views front,right,top --title bracket
 novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --context house
 novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-stills --preset preview --json
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-hero --preset standard --views iso,front,top,right --json
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-shot --cameras D:\parts\bracket-cameras.json --json
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-orbit --video orbit --seconds 2 --preset preview
 novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-preview --engine software --views iso,front,top
+novolis-cad render D:\parts\bracket.cadjson --out-dir D:\parts\bracket-cycles --engine cycles --preset preview --json
 novolis-cad draw D:\parts\plan.cadjson --out D:\parts\stair-L0.svg --space STAIR --layer L0 --views top,front
 novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STAIR --layer L0
 ```
@@ -348,7 +352,7 @@ novolis-cad export D:\parts\plan.cadjson --png D:\parts\stair-L0.png --space STA
 
 `blueprint` is for documents that already contain walls, spaces, and openings, typically after a DXF import. `--space`, `--layer`, `--tag`, and the matching `--exclude-*` filters keep only the classified walls, spaces, and openings. A solid plate fails with `BP070`, writes no empty sheet, and exits `2`.
 
-`render` tessellates remaining roots, including holes, welds, and fillets, then writes `iso`, `front`, and `top` stills. Default `--engine cycles` uses Blender 5 and `--preset preview`. `--engine software` writes the same view names with the CAD software raster. `--name` renders one solid. Classification filters apply to both engines.
+`render` tessellates remaining roots, including holes, welds, and fillets, then writes `iso`, `front`, and `top` stills. Default `--engine raylib` is the Calypso publication renderer: GPU materials, shadows, bounce, and supersampled edges. `--preset` sets the still size (`preview` 768×432, `standard` 1600×900, `cinematic` 1920×1080, `hero` 3840×2160). `--cameras` loads named world-space views. `--ambient` loads bounce volumes. Documents with spaces get one bounce volume when `--ambient` is omitted. `--video orbit|flyby|walk` writes an MP4 and needs FFmpeg on PATH. `--engine cycles` uses Blender 5. `--engine software` writes the same view names with the CAD software raster. `--name` renders one solid. Classification filters apply to every engine. Raylib capture is Windows-only.
 
 ## How to model a new part
 
@@ -427,7 +431,7 @@ novolis-cad blueprint D:\parts\plan.cadjson --out-dir D:\parts\plan-sheets --con
 | `export` | STL, OBJ, STEP, DXF, scene, phys, PNG, SVG, contact sheet |
 | `draw` | Orthographic technical drawing SVG |
 | `blueprint` | Wall / space / opening sheets |
-| `render` | Software or Cycles stills from remaining roots |
+| `render` | Raylib, Cycles, or software stills from remaining roots |
 
 `novolis-cad <command> --help` prints the flags for that command.
 
