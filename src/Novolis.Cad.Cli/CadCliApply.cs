@@ -130,7 +130,7 @@ internal static class CadCliApply
             case "move":
             {
                 var name = Req(op, "name");
-                session.Replace(name, session.Solid(name).Move(Num(op, "x") ?? 0f, Num(op, "y") ?? 0f, Num(op, "z") ?? 0f));
+                session.Move(name, Num(op, "x") ?? 0f, Num(op, "y") ?? 0f, Num(op, "z") ?? 0f);
                 return name;
             }
             case "rotate":
