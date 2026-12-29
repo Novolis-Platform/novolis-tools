@@ -98,6 +98,7 @@ novolis-cad union D:\parts\bracket.cadjson --name plate --with pin --json
 novolis-cad move D:\parts\bracket.cadjson --name plate --x 0.010 --json
 novolis-cad rotate D:\parts\bracket.cadjson --name plate --axis y --degrees 90 --json
 novolis-cad mirror D:\parts\bracket.cadjson --name plate --plane yz --json
+novolis-cad mirror D:\parts\bracket.cadjson --name plate --plane yz --copy-as mirrored-plate --json
 novolis-cad rename D:\parts\bracket.cadjson --name plate --to base --json
 novolis-cad color D:\parts\bracket.cadjson --name base --rgb 0.62,0.64,0.66 --json
 novolis-cad material D:\parts\bracket.cadjson --name base --value Stainless --json
@@ -108,6 +109,22 @@ novolis-cad delete D:\parts\bracket.cadjson --name pin --json
 ```
 
 `extrude --through` or `--cut` subtracts. A missing `--depth` on `hole` cuts through the solid. `material` is stock. `paint` is a coating and does not change density. `decal --order` defaults to 0. Same-order footprints cannot overlap.
+
+### Profiles, loft, smoothing, and clearance envelopes
+
+`profile` adds a closed planar sketch from world-space XYZ triples in meters. List the profiles in station order for `loft`; the loft remains a CAD feature linked to those sketches.
+
+```powershell
+novolis-cad profile D:\parts\fairing.cadjson --name aft --points '-1,-1,0;1,-1,0;1,1,0;-1,1,0'
+novolis-cad profile D:\parts\fairing.cadjson --name bow --points '-0.5,-0.5,3;0.5,-0.5,3;0.5,0.5,3;-0.5,0.5,3'
+novolis-cad loft D:\parts\fairing.cadjson --name fairing --profiles aft,bow
+novolis-cad smooth D:\parts\hull.cadjson --name hull-source --subdivisions 1 --iterations 1 --strength 0.15 --feature-angle 60 --protect equipment --clearance 0.05 --out D:\parts\hull-review.cadjson
+novolis-cad wrap D:\parts\hull.cadjson --name clearance-envelope --around equipment,passenger-module --clearance 0.10 --thickness 0.02
+```
+
+`smooth` changes a uniquely named stored mesh, including a mesh consumed by later features. It uses optional Loop subdivision and Taubin smoothing, preserves boundary vertices, rejects face reversals and refuses to save newly reported mesh-health defects in dependent roots. `--feature-angle` preserves edges at or above the specified angle during both subdivision and smoothing; it is an angle-based rule, not a named-edge selector. `--protect` checks triangle intersections and the measured gap to each listed solid. These checks do not prove full containment, exact minimum clearance, absence of self-intersection, or pressure integrity; inspect and independently validate a result. Use `--out` to review a separate copy.
+
+`wrap` creates a **static, axis-aligned box-shaped shell** around the evaluated meshes of the explicitly named roots. The clearance and thickness are in meters, with a small numerical margin. It is a conservative envelope for planning, not a conformal or styled hull, and does not update automatically as the contents move. Unlisted objects, openings, pressure seals, and structural strength are not assessed. Use additional fit and intersection checks for the finished design.
 
 ## Batch apply
 

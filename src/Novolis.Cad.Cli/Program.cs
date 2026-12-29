@@ -613,22 +613,75 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     root.Subcommands.Add(rot);
 
     var mirFile = Arg("file", "Path to a .cadjson file.");
-    var mir = new Command("mirror", "Mirror a named solid.");
+    var mir = new Command("mirror", "Mirror a named solid, optionally keeping the original.");
     var mirName = ReqOpt("--name", "Root solid name.");
     var mirPlane = Opt("--plane", "yz, xz, or yx. Default yz.");
     var mirOut = Opt("--out", "Optional output path.");
+    var mirCopy = Opt("--copy-as", "Create a mirrored copy under this name, retaining the original.");
     mir.Arguments.Add(mirFile);
     mir.Options.Add(mirName);
     mir.Options.Add(mirPlane);
     mir.Options.Add(mirOut);
+    mir.Options.Add(mirCopy);
     mir.Options.Add(jsonOption);
     mir.SetAction(parse => CadCliModel.Mirror(
         parse.GetValue(mirFile)!,
         parse.GetValue(mirName)!,
         parse.GetValue(mirPlane) ?? "yz",
         parse.GetValue(mirOut),
-        parse.GetValue(jsonOption)));
+        parse.GetValue(jsonOption),
+        parse.GetValue(mirCopy)));
     root.Subcommands.Add(mir);
+
+    var loftFile = Arg("file", "Path to a .cadjson file.");
+    var loftName = ReqOpt("--name", "Name for the resulting solid.");
+    var loftProfiles = ReqOpt("--profiles", "Comma-separated existing profile names, in station order.");
+    var loftOut = Opt("--out", "Optional output path.");
+    var loft = new Command("loft", "Loft between ordered, existing sketch profiles.");
+    loft.Arguments.Add(loftFile);
+    loft.Options.Add(loftName);
+    loft.Options.Add(loftProfiles);
+    loft.Options.Add(loftOut);
+    loft.Options.Add(jsonOption);
+    loft.SetAction(parse => CadCliModel.Loft(parse.GetValue(loftFile)!, parse.GetValue(loftName)!, parse.GetValue(loftProfiles)!, parse.GetValue(loftOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(loft);
+
+    var profileFile = Arg("file", "Path to a .cadjson file.");
+    var profileName = ReqOpt("--name", "Unique profile name.");
+    var profilePoints = ReqOpt("--points", "Coplanar world XYZ triples: x,y,z;x,y,z;... in meters.");
+    var profileOut = Opt("--out", "Optional output path.");
+    var profile = new Command("profile", "Add a closed sketch profile from coplanar world points.");
+    profile.Arguments.Add(profileFile);
+    profile.Options.Add(profileName); profile.Options.Add(profilePoints); profile.Options.Add(profileOut); profile.Options.Add(jsonOption);
+    profile.SetAction(parse => CadCliShape.Profile(parse.GetValue(profileFile)!, parse.GetValue(profileName)!, parse.GetValue(profilePoints)!, parse.GetValue(profileOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(profile);
+
+    var smoothFile = Arg("file", "Path to a .cadjson file.");
+    var smoothName = ReqOpt("--name", "Unique stored mesh entity name, including consumed operands.");
+    var smoothIterations = new Option<int>("--iterations") { DefaultValueFactory = _ => 1, Description = "Taubin passes, 1-100." };
+    var smoothStrength = new Option<float>("--strength") { DefaultValueFactory = _ => 0.3f, Description = "Smoothing strength, greater than 0 and at most 0.5." };
+    var smoothSubdivisions = new Option<int>("--subdivisions") { Description = "Optional Loop subdivision passes, 0-3; changes mesh topology." };
+    var smoothFeatureAngle = new Option<float>("--feature-angle") { Description = "Preserve creases at or above this angle in degrees; 0 disables." };
+    var smoothProtect = Opt("--protect", "Comma-separated root solids to check against each affected root.");
+    var smoothClearance = new Option<float>("--clearance") { Description = "Minimum measured clearance from protected solids, in meters." };
+    var smoothOut = Opt("--out", "Optional output path.");
+    var smooth = new Command("smooth", "Smooth or subdivide a stored mesh; check fit and self-intersections separately.");
+    smooth.Arguments.Add(smoothFile);
+    smooth.Options.Add(smoothName); smooth.Options.Add(smoothIterations); smooth.Options.Add(smoothStrength); smooth.Options.Add(smoothSubdivisions); smooth.Options.Add(smoothFeatureAngle); smooth.Options.Add(smoothProtect); smooth.Options.Add(smoothClearance); smooth.Options.Add(smoothOut); smooth.Options.Add(jsonOption);
+    smooth.SetAction(parse => CadCliShape.Smooth(parse.GetValue(smoothFile)!, parse.GetValue(smoothName)!, parse.GetValue(smoothIterations), parse.GetValue(smoothStrength), parse.GetValue(smoothSubdivisions), parse.GetValue(smoothFeatureAngle), parse.GetValue(smoothProtect), parse.GetValue(smoothClearance), parse.GetValue(smoothOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(smooth);
+
+    var wrapFile = Arg("file", "Path to a .cadjson file.");
+    var wrapName = ReqOpt("--name", "Unique name for the envelope shell.");
+    var wrapAround = ReqOpt("--around", "Comma-separated root solid names to enclose.");
+    var wrapClearance = ReqNum("--clearance");
+    var wrapThickness = ReqNum("--thickness");
+    var wrapOut = Opt("--out", "Optional output path.");
+    var wrap = new Command("wrap", "Create an axis-aligned clearance envelope shell around selected solids.");
+    wrap.Arguments.Add(wrapFile);
+    wrap.Options.Add(wrapName); wrap.Options.Add(wrapAround); wrap.Options.Add(wrapClearance); wrap.Options.Add(wrapThickness); wrap.Options.Add(wrapOut); wrap.Options.Add(jsonOption);
+    wrap.SetAction(parse => CadCliShape.Wrap(parse.GetValue(wrapFile)!, parse.GetValue(wrapName)!, parse.GetValue(wrapAround)!, parse.GetValue(wrapClearance)!.Value, parse.GetValue(wrapThickness)!.Value, parse.GetValue(wrapOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(wrap);
 
     var renFile = Arg("file", "Path to a .cadjson file.");
     var ren = new Command("rename", "Rename a root solid.");

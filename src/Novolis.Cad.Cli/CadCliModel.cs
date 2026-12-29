@@ -149,11 +149,40 @@ internal static class CadCliModel
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 
-    public static int Mirror(string file, string name, string plane, string? output, bool json) =>
+    public static int Mirror(string file, string name, string plane, string? output, bool json, string? copyAs = null) =>
         CadCliHost.Guard(() =>
         {
             var session = CadSession.Open(file);
-            session.Replace(name, session.Solid(name).Mirror(CadCliHost.ParsePlane(plane)));
+            var mirrored = session.Solid(name).Mirror(CadCliHost.ParsePlane(plane));
+            var selected = name;
+            if (string.IsNullOrWhiteSpace(copyAs))
+                session.Replace(name, mirrored);
+            else
+            {
+                if (session.RootNames().Any(n => string.Equals(n, copyAs, StringComparison.OrdinalIgnoreCase)))
+                    throw new ArgumentException($"A root solid named '{copyAs}' already exists.");
+                selected = session.Add(mirrored, copyAs);
+            }
+            return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), selected, json);
+        });
+
+    public static int Loft(string file, string name, string profiles, string? output, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            var session = CadSession.Open(file);
+            var names = CadCliHost.SplitList(profiles);
+            if (names.Count < 2 || names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Count)
+                throw new ArgumentException("Loft needs at least two distinct profile names in order.");
+            if (session.Document.Entities.Any(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)))
+                throw new ArgumentException($"An entity named '{name}' already exists.");
+            var ids = names.Select(profile =>
+            {
+                var matches = session.Document.Entities.Where(e => string.Equals(e.Name, profile, StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (matches.Length != 1 || matches[0].Kind is not ("sketch" or "circle" or "rect"))
+                    throw new ArgumentException($"Profile '{profile}' must name exactly one sketch, circle, or rectangle.");
+                return matches[0].Id;
+            }).ToArray();
+            CadFeatureAuthoring.AddLoft(session.Document, ids, name: name);
             return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), name, json);
         });
 
