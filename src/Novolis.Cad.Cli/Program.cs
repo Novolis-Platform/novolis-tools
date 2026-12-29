@@ -329,6 +329,18 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
 
 static void AddModel(RootCommand root, Option<bool> jsonOption)
 {
+    var shellFile = Arg("file", "Path to a .cadjson file.");
+    var shellName = ReqOpt("--name", "Name of the shell feature to extend.");
+    var shellTool = ReqOpt("--with", "Name of a separate primitive or mesh root.");
+    var shellOut = Opt("--out", "Optional output path.");
+    var shellExtend = new Command("extend-shell", "Union an added solid with shell stock before hollowing.");
+    shellExtend.Arguments.Add(shellFile);
+    shellExtend.Options.Add(shellName);
+    shellExtend.Options.Add(shellTool);
+    shellExtend.Options.Add(shellOut);
+    shellExtend.Options.Add(jsonOption);
+    shellExtend.SetAction(parse => CadCliShape.ExtendShell(parse.GetValue(shellFile)!, parse.GetValue(shellName)!, parse.GetValue(shellTool)!, parse.GetValue(shellOut), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(shellExtend);
     var file = Arg("file", "Existing or new .cadjson path.");
     var output = Opt("--out", "Optional output path. Defaults to the input file.");
     var name = ReqOpt("--name", "Root solid name.");

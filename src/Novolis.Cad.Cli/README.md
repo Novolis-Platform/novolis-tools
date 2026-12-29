@@ -121,10 +121,13 @@ novolis-cad profile D:\parts\fairing.cadjson --name aft --points '-1,-1,0;1,-1,0
 novolis-cad profile D:\parts\fairing.cadjson --name bow --points '-0.5,-0.5,3;0.5,-0.5,3;0.5,0.5,3;-0.5,0.5,3'
 novolis-cad loft D:\parts\fairing.cadjson --name fairing --profiles aft,bow
 novolis-cad smooth D:\parts\hull.cadjson --name hull-source --subdivisions 1 --iterations 1 --strength 0.15 --feature-angle 60 --protect equipment --clearance 0.05 --out D:\parts\hull-review.cadjson
+novolis-cad extend-shell D:\parts\hull.cadjson --name pressure-shell --with added-stock --out D:\parts\hull-review.cadjson
 novolis-cad wrap D:\parts\hull.cadjson --name clearance-envelope --around equipment,passenger-module --clearance 0.10 --thickness 0.02
 ```
 
 `smooth` changes a uniquely named stored mesh, including a mesh consumed by later features. It uses optional Loop subdivision and Taubin smoothing, preserves boundary vertices, rejects face reversals and refuses to save newly reported mesh-health defects in dependent roots. `--feature-angle` preserves edges at or above the specified angle during both subdivision and smoothing; it is an angle-based rule, not a named-edge selector. `--protect` checks triangle intersections and the measured gap to each listed solid. These checks do not prove full containment, exact minimum clearance, absence of self-intersection, or pressure integrity; inspect and independently validate a result. Use `--out` to review a separate copy.
+
+`extend-shell` adds an independent primitive or mesh to the solid stock **before** the named shell feature hollows it. The shell and its downstream openings stay in the feature chain. Mesh-health validation is not a pressure, clearance, or self-intersection certification. Inspect the result and its interfaces separately.
 
 `wrap` creates a **static, axis-aligned box-shaped shell** around the evaluated meshes of the explicitly named roots. The clearance and thickness are in meters, with a small numerical margin. It is a conservative envelope for planning, not a conformal or styled hull, and does not update automatically as the contents move. Unlisted objects, openings, pressure seals, and structural strength are not assessed. Use additional fit and intersection checks for the finished design.
 

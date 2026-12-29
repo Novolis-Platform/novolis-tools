@@ -82,6 +82,7 @@ internal static class CadCliCatalog
         new("loft", "Loft ordered existing sketch profiles into a solid."),
         new("profile", "Add a closed coplanar sketch profile from world XYZ points."),
         new("smooth", "Smooth and optionally subdivide a stored mesh; check fit and self-intersections separately."),
+        new("extend-shell", "Union independent stock with a shell's source before hollowing it."),
         new("wrap", "Create a conservative axis-aligned clearance envelope shell around named solids."),
         new("rename", "Rename a root solid."),
         new("color", "Set a root solid RGB color in 0-1."),

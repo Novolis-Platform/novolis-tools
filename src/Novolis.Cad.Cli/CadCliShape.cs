@@ -8,6 +8,43 @@ namespace Novolis.Cad.Cli;
 
 internal static class CadCliShape
 {
+    // Add stock to the solid that a shell consumes, so the shell remains hollow
+    // rather than filling the accommodation with the added solid.
+    public static int ExtendShell(string file, string name, string toolName, string? output, bool json) => CadCliHost.Guard(() =>
+    {
+        var session = CadSession.Open(file);
+        var shells = session.Document.Entities.Where(e =>
+            string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)
+            && CadFeatureKinds.Normalize(e.Kind) == CadFeatureKinds.Shell).ToArray();
+        if (shells.Length != 1) throw new ArgumentException("The shell name must identify exactly one shell feature.");
+        var shell = shells[0];
+        var sourceId = shell.TargetId ?? shell.LeftId ?? shell.SourceId
+            ?? throw new InvalidOperationException("The shell has no source solid.");
+        if ((shell.SourceId is not null && shell.SourceId != sourceId)
+            || (shell.LeftId is not null && shell.LeftId != sourceId))
+            throw new InvalidOperationException("The shell has inconsistent source links.");
+        var source = session.Document.Entities.SingleOrDefault(e => e.Id == sourceId)
+            ?? throw new InvalidOperationException("The shell source is missing.");
+        var tool = session.RequireRoot(toolName);
+        if (tool.Id == source.Id || tool.Id == shell.Id || CadFeatureKinds.Normalize(tool.Kind) is not ("mesh" or "box" or "cylinder" or "sphere"))
+            throw new ArgumentException("The addition must be a separate primitive or mesh root.");
+        if (tool.SourceId is not null || tool.InputId is not null || tool.TargetId is not null
+            || tool.LeftId is not null || tool.RightId is not null || tool.CutterId is not null
+            || tool.PrototypeId is not null || tool.ShapeId is not null || tool.ParentId is not null
+            || tool.MemberIds is { Count: > 0 } || tool.Hooks is { Count: > 0 })
+            throw new ArgumentException("The addition must not depend on other entities.");
+        var feature = new CadEntity
+        {
+            Id = Guid.NewGuid(), Name = source.Name + "-extension", Kind = "boolean", Operation = "union", Mode = "solid",
+            LeftId = source.Id, TargetId = source.Id, RightId = tool.Id, CutterId = tool.Id, LayerId = source.LayerId,
+        };
+        session.Document.Entities.Add(feature);
+        shell.TargetId = shell.LeftId = shell.SourceId = feature.Id;
+        var issues = session.Validate().Issues.Where(IsMeshHealth).ToArray();
+        if (issues.Length > 0) throw new InvalidOperationException($"Shell extension failed mesh validation: {issues[0].Message} No file was saved.");
+        return CadCliHost.SaveAndReport(session, CadCliHost.OutputPath(file, output), null, json);
+    });
+
     public static int Profile(string file, string name, string points, string? output, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);
