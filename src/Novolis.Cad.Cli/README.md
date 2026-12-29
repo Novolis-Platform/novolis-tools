@@ -110,6 +110,8 @@ novolis-cad delete D:\parts\bracket.cadjson --name pin --json
 
 `extrude --through` or `--cut` subtracts. A missing `--depth` on `hole` cuts through the solid. `material` is stock. `paint` is a coating and does not change density. `decal --order` defaults to 0. Same-order footprints cannot overlap.
 
+For closed, consistently wound mesh operands, subtraction uses the manifold boolean kernel, including repeated openings in a hollow shell. Non-manifold legacy operands use the existing mesh path. Validate the result and inspect the openings; a successful command alone does not establish pressure integrity.
+
 ### Profiles, loft, smoothing, and clearance envelopes
 
 `profile` adds a closed planar sketch from world-space XYZ triples in meters. List the profiles in station order for `loft`; the loft remains a CAD feature linked to those sketches. Resampling can leave collinear triangles in the end caps; validate and inspect the result before using it as a solid boundary.
