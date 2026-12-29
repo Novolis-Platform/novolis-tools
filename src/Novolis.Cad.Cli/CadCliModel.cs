@@ -178,8 +178,12 @@ internal static class CadCliModel
             var ids = names.Select(profile =>
             {
                 var matches = session.Document.Entities.Where(e => string.Equals(e.Name, profile, StringComparison.OrdinalIgnoreCase)).ToArray();
-                if (matches.Length != 1 || matches[0].Kind is not ("sketch" or "circle" or "rect"))
-                    throw new ArgumentException($"Profile '{profile}' must name exactly one sketch, circle, or rectangle.");
+                if (matches.Length != 1)
+                    throw new ArgumentException($"Profile '{profile}' must name exactly one entity.");
+                var entity = matches[0];
+                if (!CadSketchProfile.TryGetClosedRing(session.Document, entity, out _)
+                    && !CadSketchProfile.TryRingFromEntity(entity, out _))
+                    throw new ArgumentException($"Profile '{profile}' must be a closed, usable ring.");
                 return matches[0].Id;
             }).ToArray();
             CadFeatureAuthoring.AddLoft(session.Document, ids, name: name);

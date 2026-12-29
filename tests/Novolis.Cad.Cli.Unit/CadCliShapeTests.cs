@@ -17,6 +17,11 @@ public sealed class CadCliShapeTests
             await Assert.That(CadCliModel.New(path, "shapes", false)).IsEqualTo(0);
             await Assert.That(CadCliShape.Profile(path, "aft", "-1,-1,0;1,-1,0;1,1,0;-1,1,0", null, false)).IsEqualTo(0);
             await Assert.That(CadCliShape.Profile(path, "bow", "-0.5,-0.5,3;0.5,-0.5,3;0.5,0.5,3;-0.5,0.5,3", null, false)).IsEqualTo(0);
+            var empty = CadSession.Open(path);
+            empty.Document.Entities.Add(new CadEntity { Name = "empty", Kind = "sketch" });
+            empty.Save(path);
+            await Assert.That(CadCliModel.Loft(path, "invalid", "aft,empty", null, false)).IsEqualTo(2);
+            await Assert.That(CadSession.Open(path).Document.Entities.Any(e => e.Name == "invalid")).IsFalse();
             await Assert.That(CadCliModel.Loft(path, "hull", "aft,bow", null, false)).IsEqualTo(0);
             var doc = CadSession.Open(path);
             await Assert.That(doc.Solid("hull").Volume).IsGreaterThan(0.1f);
