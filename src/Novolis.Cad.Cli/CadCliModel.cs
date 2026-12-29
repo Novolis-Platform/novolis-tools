@@ -1,3 +1,4 @@
+using System.Numerics;
 using Novolis.Cad.Primitives;
 using Novolis.Cad.Query;
 using Novolis.Cad.Query.Bodies;
@@ -6,6 +7,17 @@ namespace Novolis.Cad.Cli;
 
 internal static class CadCliModel
 {
+    public static int ScaleUnit(string file, float factor, float x, float y, float z, string output, string? name, bool json) =>
+        CadCliHost.Guard(() =>
+        {
+            if (string.Equals(Path.GetFullPath(file), Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Scale-unit writes a size variant; choose an output path different from the input.");
+            var session = CadSession.Open(file);
+            CadUniformScale.Apply(session.Document, factor, new Vector3(x, y, z));
+            if (!string.IsNullOrWhiteSpace(name)) session.Document.Name = name.Trim();
+            return CadCliHost.SaveAndReport(session, Path.GetFullPath(output), selected: null, json);
+        });
+
     public static int New(string output, string? name, bool json) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Create(name ?? Path.GetFileNameWithoutExtension(output));

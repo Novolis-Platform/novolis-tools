@@ -76,6 +76,7 @@ internal static class CadCliCatalog
         new("place", "Sit a named solid on another solid's face."),
         new("weld", "Union touching named solids."),
         new("move", "Translate a named solid."),
+        new("scale-unit", "Uniformly scale a standalone mesh-and-box unit about a pivot into a separate document."),
         new("rotate", "Rotate a named solid around its bounds center."),
         new("mirror", "Mirror a named solid across yz, xz, or yx; --copy-as keeps the original."),
         new("loft", "Loft ordered existing sketch profiles into a solid."),

@@ -591,6 +591,28 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(jsonOption)));
     root.Subcommands.Add(move);
 
+    var scaleFile = Arg("file", "Path to a standalone mesh-and-box .cadjson unit.");
+    var scaleFactor = ReqNum("--factor");
+    var scaleX = Num("--pivot-x");
+    var scaleY = Num("--pivot-y");
+    var scaleZ = Num("--pivot-z");
+    var scaleOut = ReqOpt("--out", "Output .cadjson path for the size variant.");
+    var scaleName = Opt("--name", "Optional name for the size variant.");
+    var scale = new Command("scale-unit", "Uniformly scale an unlinked mesh-and-box unit about a pivot.");
+    scale.Arguments.Add(scaleFile);
+    scale.Options.Add(scaleFactor);
+    scale.Options.Add(scaleX);
+    scale.Options.Add(scaleY);
+    scale.Options.Add(scaleZ);
+    scale.Options.Add(scaleOut);
+    scale.Options.Add(scaleName);
+    scale.Options.Add(jsonOption);
+    scale.SetAction(parse => CadCliModel.ScaleUnit(
+        parse.GetValue(scaleFile)!, parse.GetValue(scaleFactor)!.Value,
+        parse.GetValue(scaleX) ?? 0f, parse.GetValue(scaleY) ?? 0f, parse.GetValue(scaleZ) ?? 0f,
+        parse.GetValue(scaleOut)!, parse.GetValue(scaleName), parse.GetValue(jsonOption)));
+    root.Subcommands.Add(scale);
+
     var rotFile = Arg("file", "Path to a .cadjson file.");
     var rot = new Command("rotate", "Rotate a named solid around its bounds center.");
     var rotName = ReqOpt("--name", "Root solid name.");
