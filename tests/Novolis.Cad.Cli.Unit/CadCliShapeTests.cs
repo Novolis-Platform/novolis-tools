@@ -25,12 +25,26 @@ public sealed class CadCliShapeTests
             await Assert.That(CadCliModel.Loft(path, "hull", "aft,bow", null, false)).IsEqualTo(0);
             var doc = CadSession.Open(path);
             await Assert.That(doc.Solid("hull").Volume).IsGreaterThan(0.1f);
+            var mesh = CadQuery.Live(doc.Document, "hull");
+            var directions = new Dictionary<(int, int), int>();
+            for (var i = 0; i < mesh.Indices.Length; i += 3)
+            {
+                AddEdge(mesh.Indices[i], mesh.Indices[i + 1]);
+                AddEdge(mesh.Indices[i + 1], mesh.Indices[i + 2]);
+                AddEdge(mesh.Indices[i + 2], mesh.Indices[i]);
+            }
+            await Assert.That(directions.Values.All(value => value == 0)).IsTrue();
             await Assert.That(CadCliModel.Add(path, "box", "port", 1, 1, 1, null, null, null, -2, 0, 0, null, null, false)).IsEqualTo(0);
             await Assert.That(CadCliModel.Mirror(path, "port", "yz", null, false, "starboard")).IsEqualTo(0);
             doc = CadSession.Open(path);
             await Assert.That(doc.Solid("port").Bounds.Center.X).IsEqualTo(-2f).Within(0.001f);
             await Assert.That(doc.Solid("starboard").Bounds.Center.X).IsEqualTo(2f).Within(0.001f);
             await Assert.That(CadCliModel.Mirror(path, "port", "yz", null, false, "starboard")).IsEqualTo(2);
+            void AddEdge(int a, int b)
+            {
+                var key = a < b ? (a, b) : (b, a);
+                directions[key] = directions.GetValueOrDefault(key) + (a < b ? 1 : -1);
+            }
         }
         finally { Directory.Delete(dir, recursive: true); }
     }
