@@ -112,7 +112,7 @@ novolis-cad delete D:\parts\bracket.cadjson --name pin --json
 
 ### Profiles, loft, smoothing, and clearance envelopes
 
-`profile` adds a closed planar sketch from world-space XYZ triples in meters. List the profiles in station order for `loft`; the loft remains a CAD feature linked to those sketches.
+`profile` adds a closed planar sketch from world-space XYZ triples in meters. List the profiles in station order for `loft`; the loft remains a CAD feature linked to those sketches. Resampling can leave collinear triangles in the end caps; validate and inspect the result before using it as a solid boundary.
 
 ```powershell
 novolis-cad profile D:\parts\fairing.cadjson --name aft --points '-1,-1,0;1,-1,0;1,1,0;-1,1,0'

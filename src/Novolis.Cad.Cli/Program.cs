@@ -637,7 +637,7 @@ static void AddModel(RootCommand root, Option<bool> jsonOption)
     var loftName = ReqOpt("--name", "Name for the resulting solid.");
     var loftProfiles = ReqOpt("--profiles", "Comma-separated existing profile names, in station order.");
     var loftOut = Opt("--out", "Optional output path.");
-    var loft = new Command("loft", "Loft between ordered, existing sketch profiles.");
+    var loft = new Command("loft", "Loft between ordered, existing sketch profiles with consistently wound caps.");
     loft.Arguments.Add(loftFile);
     loft.Options.Add(loftName);
     loft.Options.Add(loftProfiles);
