@@ -17,6 +17,15 @@ var jsonOption = new Option<bool>("--json") { Description = "Write a JSON report
 root.Subcommands.Add(Cmd("commands", "List every command.", jsonOption, parse => CadCliCatalog.Commands(parse.GetValue(jsonOption))));
 root.Subcommands.Add(Cmd("formats", "List import and export formats.", jsonOption, parse => CadCliCatalog.Formats(parse.GetValue(jsonOption))));
 
+var positionFile = Arg("path", "Assembly document.");
+var setPositions = Opt("--set", "Save comma-separated instance=percent assignments, for example iris/outer=50%.");
+var position = new Command("position", "List or set independent assembly positions.");
+position.Arguments.Add(positionFile);
+position.Options.Add(setPositions);
+position.Options.Add(jsonOption);
+position.SetAction(parse => CadCliPosition.Run(parse.GetValue(positionFile)!, parse.GetValue(setPositions), parse.GetValue(jsonOption)));
+root.Subcommands.Add(position);
+
 var newOut = ReqOpt("--out", "Output .cadjson path.");
 var newName = Opt("--name", "Document name.");
 var create = new Command("new", "Create an empty .cadjson document.");
@@ -279,6 +288,10 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
     var validate = new Command("validate", "Treat remaining solids as colliders and check mesh health and intersections.");
     validate.Arguments.Add(validatePath);
     var validateClass = AddClassificationOptions(validate);
+    var validatePosition = Opt("--position", "Check instance=percent assignments without saving.");
+    var steps = new Option<int>("--steps") { Description = "Sample the motion from saved to requested positions in N intervals." };
+    validate.Options.Add(steps);
+    validate.Options.Add(validatePosition);
     validate.Options.Add(jsonOption);
     validate.SetAction(parse => CadCliApp.Validate(
         parse.GetValue(validatePath)!,
@@ -289,7 +302,7 @@ static void AddInspect(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(validateClass.ExcludeSpaces),
         parse.GetValue(validateClass.ExcludeLayers),
         parse.GetValue(validateClass.ExcludeTags),
-        parse.GetValue(validateClass.AllTags)));
+        parse.GetValue(validateClass.AllTags), parse.GetValue(validatePosition), parse.GetValue(steps)));
     root.Subcommands.Add(validate);
 
     var cadspecPath = new Argument<string?>("path") { Description = "Path to a .cadspec file.", Arity = ArgumentArity.ZeroOrOne };
@@ -1025,7 +1038,7 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     var renderViews = Opt("--views", "Comma-separated views: iso,front,back,left,right,top,bottom.");
     var renderName = Opt("--name", "Optional solid to render.");
     var renderCameras = Opt("--cameras", "JSON file of named Raylib cameras: name, eye, target, lensMm, fillWatts.");
-    var renderAmbient = Opt("--ambient", "JSON file of Raylib ambient volumes: center, half, irradiance.");
+    var renderAmbient = Opt("--ambient", "Raylib ambient volumes and optional inspection lights.");
     var renderVideo = Opt("--video", "Optional Raylib movie: orbit, flyby, or walk.");
     var renderSeconds = new Option<double>("--seconds") { Description = "Movie length in seconds. Default 2.", DefaultValueFactory = _ => 2 };
     var renderFps = new Option<int>("--fps") { Description = "Movie frames per second. Default 24.", DefaultValueFactory = _ => 24 };
@@ -1037,6 +1050,8 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     render.Options.Add(renderViews);
     render.Options.Add(renderName);
     render.Options.Add(renderCameras);
+    var renderPositions = Opt("--position", "Preview instance=percent assignments without saving.");
+    render.Options.Add(renderPositions);
     render.Options.Add(renderAmbient);
     render.Options.Add(renderVideo);
     render.Options.Add(renderSeconds);
@@ -1063,7 +1078,7 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(renderAmbient),
         parse.GetValue(renderVideo),
         parse.GetValue(renderSeconds),
-        parse.GetValue(renderFps)));
+        parse.GetValue(renderFps), parse.GetValue(renderPositions)));
     root.Subcommands.Add(render);
 }
 

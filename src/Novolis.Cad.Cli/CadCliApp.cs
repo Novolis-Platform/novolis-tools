@@ -240,12 +240,37 @@ public static class CadCliApp
         string? excludeSpaces = null,
         string? excludeLayers = null,
         string? excludeTags = null,
-        bool requireAllTags = false) => CadCliHost.Guard(() =>
+        bool requireAllTags = false, string? positions = null, int steps = 0) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(path);
+        if (steps < 0 || steps > 1000 || steps > 0 && positions == null)
+            throw new ArgumentException("Use --steps 1..1000 with --position.");
+        var start = Novolis.Cad.Primitives.CadAssembly.Movable(session.Document).ToDictionary(i => i.Id, i => i.Position ?? 0);
+        CadCliPosition.Apply(session.Document, positions);
         var filter = CadCliHost.Classification(
             spaces, layers, tags, excludeSpaces, excludeLayers, excludeTags, requireAllTags);
         var classification = filter.IsEmpty ? null : filter;
+        if (steps > 0)
+        {
+            var end = Novolis.Cad.Primitives.CadAssembly.Movable(session.Document).ToDictionary(i => i.Id, i => i.Position ?? 0);
+            var failed = false;
+            var samples = new List<object>();
+            for (var index = 0; index <= steps; index++)
+            {
+                var frame = Novolis.Cad.Primitives.CadAssembly.Interpolate(start, end, index / (float)steps);
+                Novolis.Cad.Primitives.CadAssembly.SetPositions(session.Document, frame);
+                var check = session.Validate(classification);
+                failed |= !check.Ok;
+                if (json) samples.Add(new { index, frame, check });
+                else
+                {
+                    Console.WriteLine($"sample={index}/{steps} colliders={check.ColliderCount} errors={check.ErrorCount} warnings={check.WarningCount}");
+                    foreach (var issue in check.Issues) Console.WriteLine(issue.Message);
+                }
+            }
+            if (json) Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(samples, CadCliHost.Json));
+            return failed ? 2 : 0;
+        }
         var report = session.Validate(classification);
         if (json)
         {

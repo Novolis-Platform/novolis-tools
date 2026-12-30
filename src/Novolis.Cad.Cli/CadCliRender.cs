@@ -19,9 +19,10 @@ internal static class CadCliRender
         string? ambient = null,
         string? video = null,
         double seconds = 2,
-        int fps = 24) => CadCliHost.Guard(() =>
+        int fps = 24, string? positions = null) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);
+        CadCliPosition.Apply(session.Document, positions);
         Guid? solidId = string.IsNullOrWhiteSpace(name) ? null : session.RequireRoot(name).Id;
         var folder = Path.GetFullPath(outputDir);
         Directory.CreateDirectory(folder);
@@ -85,6 +86,22 @@ internal static class CadCliRender
         return 0;
     });
 
+    // Inspection lamps are scoped to this unsaved render session.
+    static void AddInspectionLights(CadSession session, string path)
+    {
+        using var input = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
+        var root = input.RootElement;
+        if (root.ValueKind != System.Text.Json.JsonValueKind.Object || !root.TryGetProperty("lights", out var lights)) return;
+        foreach (var lamp in lights.EnumerateArray())
+        {
+            var light = System.Text.Json.JsonSerializer.Deserialize<Novolis.Cad.Primitives.CadEntity>(
+                lamp, Novolis.Cad.Primitives.CadJson.Options);
+            if (light is not { Kind: "light", Center.Length: 3, HalfExtents.Length: 3, Intensity: > 0 })
+                throw new InvalidDataException("Expected light with center, halfExtents and intensity");
+            session.Document.Entities.Add(light);
+        }
+    }
+
     static IReadOnlyList<string> WriteRaylib(
         CadSession session,
         string folder,
@@ -101,6 +118,7 @@ internal static class CadCliRender
         var quality = CadStillRig.ParsePreset(preset);
         var cameraViews = string.IsNullOrWhiteSpace(cameras) ? null : CadRaylib.LoadCameras(cameras);
         var volumes = string.IsNullOrWhiteSpace(ambient) ? null : CadRaylib.LoadVolumes(ambient);
+        if (!string.IsNullOrWhiteSpace(ambient) && volumes != null) AddInspectionLights(session, ambient);
         var written = new List<string>();
         if (cameraViews is not null || views.Count > 0 || string.IsNullOrWhiteSpace(video))
         {
