@@ -1035,9 +1035,10 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     var renderOut = ReqOpt("--out-dir", "Output directory for stills.");
     var renderPreset = Opt("--preset", "Still size: preview, interactive, standard, cinematic, or hero.");
     var renderEngine = Opt("--engine", "raylib (default), cycles, or software.");
-    var renderViews = Opt("--views", "Comma-separated views: iso,front,back,left,right,top,bottom.");
+    var renderViews = Opt("--views", "Comma-separated camera names, or all. Default stills: iso,front,top when no sibling cameras exist.");
     var renderName = Opt("--name", "Optional solid to render.");
-    var renderCameras = Opt("--cameras", "JSON file of named Raylib cameras: name, eye, target, lensMm, fillWatts.");
+    var renderCameras = Opt("--cameras", "JSON file of named still cameras. Default: <model-name>.cameras.json beside the document.");
+    var renderGroup = Opt("--group", "Sibling camera group to render.");
     var renderAmbient = Opt("--ambient", "Raylib ambient volumes and optional inspection lights.");
     var renderVideo = Opt("--video", "Optional Raylib movie: orbit, flyby, or walk.");
     var renderSeconds = new Option<double>("--seconds") { Description = "Movie length in seconds. Default 2.", DefaultValueFactory = _ => 2 };
@@ -1050,6 +1051,7 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
     render.Options.Add(renderViews);
     render.Options.Add(renderName);
     render.Options.Add(renderCameras);
+    render.Options.Add(renderGroup);
     var renderPositions = Opt("--position", "Preview instance=percent assignments without saving.");
     render.Options.Add(renderPositions);
     render.Options.Add(renderAmbient);
@@ -1078,7 +1080,8 @@ static void AddExport(RootCommand root, Option<bool> jsonOption)
         parse.GetValue(renderAmbient),
         parse.GetValue(renderVideo),
         parse.GetValue(renderSeconds),
-        parse.GetValue(renderFps), parse.GetValue(renderPositions)));
+        parse.GetValue(renderFps), parse.GetValue(renderPositions),
+        parse.GetValue(renderGroup)));
     root.Subcommands.Add(render);
 }
 

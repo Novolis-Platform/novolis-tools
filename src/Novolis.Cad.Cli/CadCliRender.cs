@@ -19,7 +19,8 @@ internal static class CadCliRender
         string? ambient = null,
         string? video = null,
         double seconds = 2,
-        int fps = 24, string? positions = null) => CadCliHost.Guard(() =>
+        int fps = 24, string? positions = null,
+        string? group = null) => CadCliHost.Guard(() =>
     {
         var session = CadSession.Open(file);
         CadCliPosition.Apply(session.Document, positions);
@@ -28,6 +29,15 @@ internal static class CadCliRender
         Directory.CreateDirectory(folder);
         var wanted = CadCliHost.SplitList(views);
         var mode = string.IsNullOrWhiteSpace(engine) ? "raylib" : engine.Trim().ToLowerInvariant();
+        var solids = CadTourSolids.Remaining(session.Document, solidId, classification);
+        var cameraViews = CadCameras.Resolve(
+            file,
+            session.Document,
+            solids,
+            cameras: null,
+            wanted.Count == 0 ? null : wanted,
+            cameras,
+            group);
         IReadOnlyList<string> written;
         try
         {
@@ -39,8 +49,7 @@ internal static class CadCliRender
                     preset,
                     solidId,
                     classification,
-                    wanted,
-                    cameras,
+                    cameraViews,
                     ambient,
                     video,
                     seconds,
@@ -50,8 +59,10 @@ internal static class CadCliRender
                     CadStillRig.ParsePreset(preset),
                     name,
                     classification,
-                    wanted.Count == 0 ? null : wanted),
-                "software" => WriteSoftware(session, folder, name, classification, wanted),
+                    views: null,
+                    cameraViews,
+                    group),
+                "software" => WriteSoftware(session, folder, name, classification, cameraViews),
                 _ => throw new ArgumentException("Engine must be raylib, cycles, or software."),
             };
         }
@@ -108,19 +119,17 @@ internal static class CadCliRender
         string? preset,
         Guid? solidId,
         Novolis.Cad.Primitives.CadClassificationFilter? classification,
-        IReadOnlyList<string> views,
-        string? cameras,
+        IReadOnlyList<CadRenderView> cameras,
         string? ambient,
         string? video,
         double seconds,
         int fps)
     {
         var quality = CadStillRig.ParsePreset(preset);
-        var cameraViews = string.IsNullOrWhiteSpace(cameras) ? null : CadRaylib.LoadCameras(cameras);
         var volumes = string.IsNullOrWhiteSpace(ambient) ? null : CadRaylib.LoadVolumes(ambient);
         if (!string.IsNullOrWhiteSpace(ambient) && volumes != null) AddInspectionLights(session, ambient);
         var written = new List<string>();
-        if (cameraViews is not null || views.Count > 0 || string.IsNullOrWhiteSpace(video))
+        if (cameras.Count > 0 || string.IsNullOrWhiteSpace(video))
         {
             written.AddRange(CadRaylib.RenderDocument(
                 folder,
@@ -128,8 +137,8 @@ internal static class CadCliRender
                 quality,
                 solidId,
                 classification,
-                views.Count == 0 ? null : views,
-                cameraViews,
+                views: null,
+                cameras,
                 volumes));
         }
 
@@ -156,35 +165,9 @@ internal static class CadCliRender
         string folder,
         string? name,
         Novolis.Cad.Primitives.CadClassificationFilter? classification,
-        IReadOnlyList<string> views)
+        IReadOnlyList<CadRenderView> cameras)
     {
-        var wanted = views.Count == 0 ? ["iso", "front", "top"] : views;
-        var written = new List<string>();
-        foreach (var view in wanted)
-        {
-            var (orbit, elevation) = Camera(view);
-            var path = Path.Combine(folder, view.Trim().ToLowerInvariant() + ".png");
-            session.ExportPng(
-                path,
-                new CadView().Orbit(orbit).Elevation(elevation).Size(768, 432),
-                name,
-                classification);
-            written.Add(path);
-        }
-
-        return written;
+        Guid? solidId = string.IsNullOrWhiteSpace(name) ? null : session.RequireRoot(name).Id;
+        return CadPreview.WritePngs(session.Document, folder, cameras, 768, 432, solidId, classification);
     }
-
-    private static (float Orbit, float Elevation) Camera(string view) =>
-        view.Trim().ToLowerInvariant() switch
-        {
-            "iso" => (45f, 45f),
-            "front" => (180f, 0f),
-            "back" => (0f, 0f),
-            "right" => (90f, 0f),
-            "left" => (270f, 0f),
-            "top" => (0f, 89f),
-            "bottom" => (0f, -89f),
-            _ => throw new ArgumentException("Views must be iso, front, back, left, right, top, or bottom."),
-        };
 }
