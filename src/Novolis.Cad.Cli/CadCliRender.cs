@@ -1,3 +1,4 @@
+using Novolis.Cad.Primitives;
 using Novolis.Cad.Query;
 using Novolis.Cad.Raylib;
 using Novolis.Cad.Rendering;
@@ -29,7 +30,10 @@ internal static class CadCliRender
         Directory.CreateDirectory(folder);
         var wanted = CadCliHost.SplitList(views);
         var mode = string.IsNullOrWhiteSpace(engine) ? "raylib" : engine.Trim().ToLowerInvariant();
-        var solids = CadTourSolids.Remaining(session.Document, solidId, classification);
+        var sibling = string.IsNullOrWhiteSpace(cameras) ? CadCamerasFile.TryLoadSibling(file) : null;
+        IReadOnlyList<CadTourSolid> solids = sibling is null && string.IsNullOrWhiteSpace(cameras)
+            ? CadTourSolids.Remaining(session.Document, solidId, classification)
+            : [];
         var cameraViews = CadCameras.Resolve(
             file,
             session.Document,
@@ -38,6 +42,25 @@ internal static class CadCliRender
             wanted.Count == 0 ? null : wanted,
             cameras,
             group);
+        if (cameraViews.Length == 0 && string.IsNullOrWhiteSpace(video))
+        {
+            if (json)
+            {
+                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    engine = mode,
+                    preset = mode == "software" ? "software" : CadStillRig.ParsePreset(preset).ToString(),
+                    outputDir = folder,
+                    files = Array.Empty<string>(),
+                }, CadCliHost.Json));
+            }
+            else
+            {
+                Console.WriteLine($"render={folder}");
+            }
+
+            return 0;
+        }
         IReadOnlyList<string> written;
         try
         {
